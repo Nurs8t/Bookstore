@@ -1,0 +1,43 @@
+# Әр push және pull request сайын GitHub өз серверінде:
+#   1) тәуелділіктерді жүктейді, 2) кодты талдайды (flutter analyze),
+#   3) барлық тестті іске қосады (flutter test).
+# Нәтижесі README-дегі белгіде (badge) және GitHub → Actions қойындысында көрінеді.
+name: Flutter CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch: # Actions бетінен қолмен іске қосу
+
+jobs:
+  analyze-and-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Кодты жүктеу
+        uses: actions/checkout@v4
+
+      - name: Flutter орнату (stable)
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      # SQLite тесттері sqflite_common_ffi арқылы жүйелік libsqlite3 кітапханасын қолданады.
+      - name: SQLite кітапханасы
+        run: sudo apt-get update && sudo apt-get install -y libsqlite3-dev
+
+      - name: Flutter нұсқасы
+        run: flutter --version
+
+      - name: Тәуелділіктер
+        run: flutter pub get
+
+      - name: Код талдауы (flutter analyze)
+        run: flutter analyze --no-fatal-infos
+
+      - name: Тесттер (flutter test)
+        run: flutter test --reporter expanded

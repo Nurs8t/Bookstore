@@ -1,5 +1,7 @@
 # 📚 Қазақ әдебиеті дүкені — Kazakh Classic Book Shop
 
+[![Flutter CI](https://github.com/Nurs8t/Bookstore/actions/workflows/flutter.yml/badge.svg)](https://github.com/Nurs8t/Bookstore/actions/workflows/flutter.yml)
+
 Қазақ классикалық әдебиетін сатып алуға арналған Flutter мобильді қолданбасы.
 Narxoz University · Cross-Platform Mobile Development · **Capstone Project**
 
