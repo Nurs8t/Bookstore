@@ -1,5 +1,7 @@
 package com.example.kazakh_book_shop
 
-import io.flutter.embedding.android.FlutterActivity
+import io.flutter.embedding.android.FlutterFragmentActivity
 
-class MainActivity : FlutterActivity()
+// local_auth (саусақ ізі / бет арқылы кіру) Android-та FragmentActivity талап етеді:
+// жүйелік биометрия терезесі Fragment ретінде көрсетіледі.
+class MainActivity : FlutterFragmentActivity()

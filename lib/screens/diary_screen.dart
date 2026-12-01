@@ -12,6 +12,7 @@ import '../services/location_service.dart';
 import '../services/media_service.dart';
 import '../utils/app_theme.dart';
 import '../utils/formatters.dart';
+import 'diary_map_screen.dart';
 
 /// Оқырман күнделігі: кітаптың / оқыған жердің суреті + GPS координаттары + жазба.
 ///
@@ -233,7 +234,23 @@ class _DiaryScreenState extends State<DiaryScreen> {
     final books = _bookOptions(context);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Оқырман күнделігі')),
+      appBar: AppBar(
+        title: const Text('Оқырман күнделігі'),
+        actions: [
+          IconButton(
+            tooltip: 'Картада көру',
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const DiaryMapScreen()),
+            ),
+            icon: Badge(
+              isLabelVisible: diary.geotaggedCount > 0,
+              label: Text('${diary.geotaggedCount}'),
+              child: const Icon(Icons.map_outlined),
+            ),
+          ),
+        ],
+      ),
       body: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 640),
@@ -572,7 +589,7 @@ class _DiaryEntryCard extends StatelessWidget {
                     child: SizedBox(
                       width: 72,
                       height: 72,
-                      child: _EntryPhoto(path: photoPath, cacheWidth: 216),
+                      child: DiaryPhoto(path: photoPath, cacheWidth: 216),
                     ),
                   ),
                 ),
@@ -615,11 +632,11 @@ class _DiaryEntryCard extends StatelessWidget {
 }
 
 /// Сурет файлы: жоқ болса (өшірілген / тест) — белгіше.
-class _EntryPhoto extends StatelessWidget {
+class DiaryPhoto extends StatelessWidget {
   final String? path;
   final int? cacheWidth;
 
-  const _EntryPhoto({required this.path, this.cacheWidth});
+  const DiaryPhoto({super.key, required this.path, this.cacheWidth});
 
   @override
   Widget build(BuildContext context) {
@@ -673,7 +690,7 @@ class DiaryEntryScreen extends StatelessWidget {
                 tag: 'diary-photo-${entry.id}',
                 child: ClipRRect(
                   borderRadius: BorderRadius.circular(20),
-                  child: AspectRatio(aspectRatio: 4 / 3, child: _EntryPhoto(path: photoPath)),
+                  child: AspectRatio(aspectRatio: 4 / 3, child: DiaryPhoto(path: photoPath)),
                 ),
               ),
               const SizedBox(height: 16),

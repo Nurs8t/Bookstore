@@ -12,7 +12,7 @@ import '../widgets/empty_state.dart';
 import 'checkout_screen.dart';
 import 'orders_screen.dart';
 
-/// Себет экраны: BlocBuilder<CartBloc, CartState> күй өзгерген сайын қайта сызады;
+/// Себет экраны: `BlocBuilder<CartBloc, CartState>` күй өзгерген сайын қайта сызады;
 /// батырмалар тек оқиға жібереді (RemoveProductEvent, ClearCartEvent...).
 class CartScreen extends StatelessWidget {
   const CartScreen({super.key});

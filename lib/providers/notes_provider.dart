@@ -6,8 +6,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../models/note_item.dart';
 
 /// Оқу жазбалары. Бүкіл тізім бір JSON мәтін болып `notes_list` кілтіне жазылады:
-///   List<NoteItem> → toJson() → jsonEncode() → setString()
-///   getString() → jsonDecode() → fromJson() → List<NoteItem>
+///   `List<NoteItem>` → toJson() → jsonEncode() → setString()
+///   getString() → jsonDecode() → fromJson() → `List<NoteItem>`
 class NotesProvider extends ChangeNotifier {
   static const String notesKey = 'notes_list';
 

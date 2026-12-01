@@ -11,9 +11,9 @@ part 'cart_state.dart';
 
 /// Оқиғаға негізделген себет (Event-driven BLoC):
 ///
-///   UI ──add(AddProductEvent)──▶ CartBloc ──on<AddProductEvent>──▶ emit(CartState)
+///   UI ──add(AddProductEvent)──▶ CartBloc ──`on<AddProductEvent>`──▶ emit(CartState)
 ///                                     └──▶ SQLite (cart_items)
-///   BlocBuilder<CartBloc, CartState> ◀── жаңа күй ── барлық экрандар бірден жаңарады
+///   `BlocBuilder<CartBloc, CartState>` ◀── жаңа күй ── барлық экрандар бірден жаңарады
 class CartBloc extends Bloc<CartEvent, CartState> {
   CartBloc({DatabaseHelper? db})
       : _db = db ?? DatabaseHelper.instance,

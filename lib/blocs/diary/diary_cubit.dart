@@ -20,7 +20,10 @@ final class DiaryState extends Equatable {
 
   int get count => entries.length;
 
-  int get geotaggedCount => entries.where((e) => e.location != null).length;
+  /// Координаттары бар жазбалар (картада көрсетіледі).
+  List<DiaryEntry> get geotagged => entries.where((e) => e.location != null).toList();
+
+  int get geotaggedCount => geotagged.length;
 
   /// Жазба суретінің толық жолы (экранда `Image.file(File(...))`).
   String? photoPathOf(DiaryEntry entry) =>

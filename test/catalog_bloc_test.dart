@@ -261,16 +261,16 @@ List<Book> _shelf() => [
       const Book(
         id: '1', title: 'Махаббат, қызық мол жылдар', author: 'Әзілхан Нұршайықов',
         price: 3000, rating: 4.6, reviewsCount: 1, imagePath: '', synopsis: '',
-        category: 'Роман', tags: const [],
+        category: 'Роман', tags: [],
       ),
       const Book(
         id: '2', title: 'Абай жолы (1-том)', author: 'Мұхтар Әуезов',
         price: 3500, rating: 5.0, reviewsCount: 1, imagePath: '', synopsis: '',
-        category: 'Роман-эпопея', tags: const [],
+        category: 'Роман-эпопея', tags: [],
       ),
       const Book(
         id: '5', title: 'Ұлпан', author: 'Ғабит Мүсірепов',
         price: 2800, rating: 4.8, reviewsCount: 1, imagePath: '', synopsis: '',
-        category: 'Роман', tags: const [],
+        category: 'Роман', tags: [],
       ),
     ];

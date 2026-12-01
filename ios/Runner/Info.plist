@@ -6,6 +6,8 @@
 	<string>Оқырман күнделігіне кітаптың немесе оқыған жеріңіздің суретін түсіру үшін камера қажет.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Күнделікке галереядағы суретті таңдау үшін фотосуреттерге рұқсат қажет.</string>
+	<key>NSFaceIDUsageDescription</key>
+	<string>Аккаунтыңызды Face ID арқылы қорғау үшін — қолданба ашылғанда тек сіз кіре аласыз.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Күнделік жазбасына кітапты қай жерде оқығаныңызды (координаттарды) қосу үшін геолокация қажет.</string>
 	<key>CADisableMinimumFrameDurationOnPhone</key>

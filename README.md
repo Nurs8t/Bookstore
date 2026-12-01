@@ -71,6 +71,13 @@ Narxoz University · Cross-Platform Mobile Development · **Capstone Project**
 - Жазбаға кітап байланыстыруға болады (таңдаулылар мен сатып алынғандардан); кітап бетіндегі 📷 батырмасы күнделікті сол кітаппен ашады
 - Офлайн: сурет `Documents/diary_photos` папкасына көшіріледі, метадеректер (файл аты, жазба, координаттар, уақыт) — SQLite `diary_entries` (дерекқор v3)
 - Тізім: шағын сурет, жазба, `43.2389° N, 76.8897° E`, уақыт; басса — толық бет (Hero), солға сырғытса — өшіру
+- **Оқу картасы** (`flutter_map` + OpenStreetMap): координаттары бар жазбалар картада сурет-маркер ретінде; маркерді басса — жазба; бір нүкте болса жақындатады, бірнеше болса бәрі экранға сыяды
+
+**🔐 Face ID / Touch ID** (`local_auth`)
+- Баптаулар → Қауіпсіз қойма → «Face ID арқылы қорғау»: қосу да, өшіру де алдымен Face ID-мен расталады
+- Қосулы болса, қолданба ашылғанда құлып экраны: Face ID сәтті → каталог; сәтсіз → қайталау; «Құпиясөзбен кіру» → сессия жабылып, кіру экраны
+- Биометрия жоқ немесе тым көп сәтсіз әрекет болса — түсінікті хабар, қолданба құламайды
+- Сессия токені бәрібір Keychain / KeyStore-да; Face ID — оған қосымша қорғау қабаты
 
 **👤 Профиль**
 - Тіркелу формасы: аты-жөні, email, құпиясөз және растау, рөл таңдау, хабарлама, шарттарды қабылдау
@@ -126,6 +133,7 @@ BookRepository                     DatabaseHelper (SQLite)   SharedPreferences
 | Кіру сессиясының токені | **Keychain / KeyStore** (шифрланған) | `auth_session` |
 | Соңғы жеткізу мекенжайы мен телефон | **Keychain / KeyStore** (шифрланған) | `last_delivery` |
 | Қаріп өлшемі | SharedPreferences | `app_text_size` |
+| Face ID қорғауы қосулы ма | SharedPreferences | `biometric_lock` |
 | Күнделік жазбалары (координаттармен) | SQLite | `diary_entries` |
 | Күнделік суреттері | Файл жүйесі | `Documents/diary_photos/*.jpg` |
 
@@ -148,7 +156,7 @@ test/                          # модельдер, API, SQLite, BLoC (bloc_tes
 ```
 
 ## 🛠 Технологиялар
-Flutter · Dart 3 · `flutter_bloc` + `equatable` · `provider` · `http` · `sqflite` · `shared_preferences` · `flutter_secure_storage` · `crypto` · `image_picker` · `geolocator` · `permission_handler` · `path_provider` · `flutter_test` + `bloc_test` + `sqflite_common_ffi`
+Flutter · Dart 3 · `flutter_bloc` + `equatable` · `provider` · `http` · `sqflite` · `shared_preferences` · `flutter_secure_storage` · `crypto` · `image_picker` · `geolocator` · `permission_handler` · `path_provider` · `local_auth` · `flutter_map` · `latlong2` · `flutter_test` + `bloc_test` + `sqflite_common_ffi`
 
 ## ▶️ Іске қосу
 ```bash
@@ -160,6 +168,8 @@ flutter test        # барлық тесттер
 
 ## ✅ Қолмен тексеру
 **Overflow тесті:** `flutter test test/overflow_test.dart` — 11 экран 4 құрылғыда (iPhone SE 320×568, iPhone 15, көлденең телефон, iPad) қалыпты және ×1.3 қаріппен, сондай-ақ каталог торы мен қараңғы тақырып. «RenderFlex overflowed» шықса, тест құлайды.
+
+**CI (GitHub Actions):** `.github/workflows/flutter.yml` — әр `git push` сайын GitHub өз серверінде `flutter pub get`, `flutter analyze` және `flutter test` іске қосады. Нәтижесі жоғарыдағы белгіде (badge) және репозиторийдің **Actions** қойындысында.
 
 **Cold restart:** себетке кітап қосу, ♡ басу, тіркелу («Мені есте сақта»), қараңғы тақырыпты қосу, жазба қосу → қолданбаны толық жабу → қайта ашу: барлығы орнында, қолданба бірден қараңғы ашылады.
 
@@ -176,3 +186,5 @@ flutter test        # барлық тесттер
 - [x] Overflow тесті: кішкентай / үлкен экран, үлкен қаріп
 - [x] Баптаулар: қаріп өлшемі, деректерді тазалау, мекенжайды есте сақтау
 - [x] Оқырман күнделігі: камера / галерея, GPS, рұқсаттар (Android + iOS)
+- [x] Face ID / Touch ID құлпы, күнделік картасы
+- [x] CI: әр push сайын GitHub Actions `flutter analyze` және `flutter test` іске қосады

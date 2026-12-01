@@ -2,11 +2,13 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:geolocator/geolocator.dart';
+import 'package:latlong2/latlong.dart';
 import 'package:path/path.dart' as p;
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 import 'package:kazakh_book_shop/blocs/diary/diary_cubit.dart';
 import 'package:kazakh_book_shop/models/diary_entry.dart';
+import 'package:kazakh_book_shop/screens/diary_map_screen.dart';
 import 'package:kazakh_book_shop/services/database_helper.dart';
 import 'package:kazakh_book_shop/services/location_service.dart';
 
@@ -52,6 +54,30 @@ void main() {
     test('Координатсыз жазба (рұқсат берілмеген)', () {
       final entry = DiaryEntry(photoFile: 'a.jpg', caption: 'Үйде', createdAt: DateTime(2026));
       expect(DiaryEntry.fromRow(entry.toRow()).location, isNull);
+    });
+  });
+
+  group('Карта', () {
+    test('Картаға тек координаттары бар жазбалар түседі', () {
+      final state = DiaryState(entries: [
+        DiaryEntry(id: 1, photoFile: 'a.jpg', caption: 'Кампус', location: narxoz, createdAt: DateTime(2026)),
+        DiaryEntry(id: 2, photoFile: 'b.jpg', caption: 'Үйде', createdAt: DateTime(2026)),
+      ]);
+      expect(state.geotagged.map((e) => e.id), [1]);
+      expect(state.geotaggedCount, 1);
+    });
+
+    test('Бір нүкте → соған жақындатады; бірнеше → бәрі экранға сыяды', () {
+      const a = LatLng(43.238949, 76.889709);
+      const b = LatLng(43.2567, 76.9286);
+
+      final one = DiaryMapScreen.optionsFor([a]);
+      expect(one.initialCenter, a);
+      expect(one.initialZoom, 15);
+      expect(one.initialCameraFit, isNull);
+
+      final many = DiaryMapScreen.optionsFor([a, b]);
+      expect(many.initialCameraFit, isNotNull);
     });
   });
 

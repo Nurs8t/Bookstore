@@ -61,8 +61,9 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
     final email = value?.trim() ?? '';
     if (email.isEmpty) return 'Email енгізіңіз';
     final pattern = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
-    if (!pattern.hasMatch(email))
+    if (!pattern.hasMatch(email)) {
       return 'Дұрыс email енгізіңіз (мыс. name@narxoz.kz)';
+    }
     return null;
   }
 

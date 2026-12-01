@@ -23,6 +23,7 @@ class SettingsProvider extends ChangeNotifier {
   static const String darkModeKey = 'app_theme_dark_mode';
   static const String displayNameKey = 'user_display_name';
   static const String textSizeKey = 'app_text_size';
+  static const String biometricLockKey = 'biometric_lock';
   static const String defaultName = 'Guest User';
 
   SettingsProvider([this._prefs])
@@ -30,7 +31,8 @@ class SettingsProvider extends ChangeNotifier {
         _displayName = _prefs?.getString(displayNameKey) ?? defaultName,
         // enum атымен сақталады ('large'); белгісіз мән болса — қалыпты.
         _textSize = AppTextSize.values.asNameMap()[_prefs?.getString(textSizeKey)] ??
-            AppTextSize.normal;
+            AppTextSize.normal,
+        _biometricLock = _prefs?.getBool(biometricLockKey) ?? false;
 
   /// null болса (мысалы, виджет тестінде) — мәндер тек жадта тұрады.
   final SharedPreferences? _prefs;
@@ -38,10 +40,21 @@ class SettingsProvider extends ChangeNotifier {
   bool _isDarkMode;
   String _displayName;
   AppTextSize _textSize;
+  bool _biometricLock;
 
   bool get isDarkMode => _isDarkMode;
   String get displayName => _displayName;
   AppTextSize get textSize => _textSize;
+
+  /// true — қолданба ашылғанда Face ID / Touch ID сұралады.
+  bool get biometricLock => _biometricLock;
+
+  Future<void> setBiometricLock(bool value) async {
+    if (value == _biometricLock) return;
+    _biometricLock = value;
+    notifyListeners();
+    await _prefs?.setBool(biometricLockKey, value);
+  }
 
   Future<void> setTextSize(AppTextSize value) async {
     if (value == _textSize) return;

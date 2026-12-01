@@ -8,6 +8,7 @@ import '../models/delivery_info.dart';
 import '../models/note_item.dart';
 import '../providers/notes_provider.dart';
 import '../providers/settings_provider.dart';
+import '../services/biometric_service.dart';
 import '../services/database_helper.dart';
 import '../services/delivery_store.dart';
 import '../services/session_store.dart';
@@ -444,18 +445,94 @@ class _SecureVaultCardState extends State<_SecureVaultCard> {
                 subtitle: Text('Қонақ режимі. Кірсеңіз, токен шифрланған қоймаға жазылады.'),
               );
             }
-            return ListTile(
-              leading: Icon(Icons.lock, color: Colors.green.shade600),
-              title: Text(session.email),
-              subtitle: Text(
-                'Токен: ${session.maskedToken}\n'
-                'Keychain / KeyStore-да шифрланып сақталған',
-              ),
-              isThreeLine: true,
+            return Column(
+              children: [
+                ListTile(
+                  leading: Icon(Icons.lock, color: Colors.green.shade600),
+                  title: Text(session.email),
+                  subtitle: Text(
+                    'Токен: ${session.maskedToken}\n'
+                    'Keychain / KeyStore-да шифрланып сақталған',
+                  ),
+                  isThreeLine: true,
+                ),
+                const Divider(height: 1),
+                const _BiometricLockTile(),
+              ],
             );
           },
         ),
       ],
+    );
+  }
+}
+
+/// «Face ID арқылы қорғау» қосқышы. Қосу да, өшіру де алдымен Face ID-мен
+/// расталады — телефонды алған басқа адам қорғауды өшіре алмауы үшін.
+class _BiometricLockTile extends StatefulWidget {
+  const _BiometricLockTile();
+
+  @override
+  State<_BiometricLockTile> createState() => _BiometricLockTileState();
+}
+
+class _BiometricLockTileState extends State<_BiometricLockTile> {
+  final BiometricService _biometrics = LocalAuthBiometricService();
+  late final Future<BiometricKind> _kind = _biometrics.availableKind();
+  bool _busy = false;
+
+  Future<void> _toggle(bool value) async {
+    final settings = context.read<SettingsProvider>();
+    final messenger = ScaffoldMessenger.of(context);
+    setState(() => _busy = true);
+    final result = await _biometrics.authenticate(
+      value ? 'Face ID қорғауын қосу үшін растаңыз' : 'Face ID қорғауын өшіру үшін растаңыз',
+    );
+    if (!mounted) return;
+    setState(() => _busy = false);
+
+    final String text;
+    switch (result) {
+      case BiometricSuccess():
+        await settings.setBiometricLock(value);
+        text = value
+            ? 'Қосылды: келесі жолы қолданба Face ID сұрайды'
+            : 'Face ID қорғауы өшірілді';
+      case BiometricFailed():
+        text = 'Расталмады — баптау өзгерген жоқ';
+      case BiometricLockedOut():
+        text = 'Тым көп сәтсіз әрекет. Кейінірек қайталаңыз.';
+      case BiometricUnavailable(:final message):
+        text = message;
+    }
+    messenger
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(text)));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final enabled = context.select((SettingsProvider s) => s.biometricLock);
+    return FutureBuilder<BiometricKind>(
+      future: _kind,
+      builder: (context, snapshot) {
+        final kind = snapshot.data ?? BiometricKind.none;
+        final available = kind != BiometricKind.none;
+        return SwitchListTile(
+          secondary: Icon(
+            kind == BiometricKind.fingerprint ? Icons.fingerprint : Icons.face_retouching_natural,
+            color: context.accent,
+          ),
+          title: Text('${kind == BiometricKind.none ? 'Face ID / Touch ID' : kind.label} арқылы қорғау'),
+          subtitle: Text(
+            available
+                ? 'Қолданба ашылғанда тұлғаңыз расталады'
+                : 'Құрылғыда биометрия бапталмаған',
+          ),
+          value: enabled,
+          onChanged: _busy || (!available && !enabled) ? null : _toggle,
+        );
+      },
     );
   }
 }

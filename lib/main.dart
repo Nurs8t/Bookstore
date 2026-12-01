@@ -12,6 +12,7 @@ import 'blocs/orders/orders_cubit.dart';
 import 'providers/notes_provider.dart';
 import 'providers/settings_provider.dart';
 import 'providers/user_provider.dart';
+import 'screens/lock_screen.dart';
 import 'screens/login_screen.dart';
 import 'screens/root_screen.dart';
 import 'services/session_store.dart';
@@ -22,7 +23,8 @@ import 'utils/app_theme.dart';
 ///      шақыру үшін Flutter-дің нативті байланысын іске қосады.
 ///   2. SharedPreferences.getInstance() — дисктегі мәндерді жадқа жүктейді.
 ///   3. Keychain/KeyStore-дан сессия токенін оқимыз — бар болса, кіру экранын өткізіп жібереміз.
-///   4. runApp() — бірінші кадрдан бастап дұрыс тақырып пен дұрыс экран.
+///   4. Сессия бар және Face ID қорғауы қосулы болса — алдымен құлып экраны.
+///   5. runApp() — бірінші кадрдан бастап дұрыс тақырып пен дұрыс экран.
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
@@ -40,15 +42,25 @@ Future<void> main() async {
     debugPrint('Сессияны оқу мүмкін болмады: $e');
   }
 
+  final settings = SettingsProvider(prefs);
   runApp(BookShopApp(
-    settings: SettingsProvider(prefs),
+    settings: settings,
     notes: NotesProvider(prefs),
     session: session,
+    // Тек іске қосылған сәттегі мән: баптауларда қосқышты басқанда
+    // ашық тұрған экран кенет құлыпталып қалмауы үшін.
+    lockOnStart: session != null && settings.biometricLock,
   ));
 }
 
 class BookShopApp extends StatelessWidget {
-  const BookShopApp({super.key, this.settings, this.notes, this.session});
+  const BookShopApp({
+    super.key,
+    this.settings,
+    this.notes,
+    this.session,
+    this.lockOnStart = false,
+  });
 
   /// main() ішінде алдын ала жүктелген баптаулар мен жазбалар.
   /// null болса (виджет тесті) — бос, жадтағы нұсқалар жасалады.
@@ -57,6 +69,9 @@ class BookShopApp extends StatelessWidget {
 
   /// Шифрланған қоймадан оқылған сессия (null — кірмеген).
   final Session? session;
+
+  /// true — бірінші экран Face ID құлпы (LockScreen).
+  final bool lockOnStart;
 
   @override
   Widget build(BuildContext context) {
@@ -97,7 +112,9 @@ class BookShopApp extends StatelessWidget {
                 child: child!,
               );
             },
-            home: session == null ? const LoginScreen() : const RootScreen(),
+            home: session == null
+                ? const LoginScreen()
+                : (lockOnStart ? const LockScreen() : const RootScreen()),
           ),
         ),
       ),
