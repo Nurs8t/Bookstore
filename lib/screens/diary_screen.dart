@@ -9,6 +9,7 @@ import '../blocs/favorites/favorites_cubit.dart';
 import '../blocs/orders/orders_cubit.dart';
 import '../models/diary_entry.dart';
 import '../services/location_service.dart';
+import '../services/maps_launcher.dart';
 import '../services/media_service.dart';
 import '../utils/app_theme.dart';
 import '../utils/formatters.dart';
@@ -704,6 +705,32 @@ class DiaryEntryScreen extends StatelessWidget {
                 line(Icons.place_outlined, location.shortLabel),
                 line(Icons.gps_fixed, 'Дәлдік: ± ${location.accuracy.toStringAsFixed(1)} м'),
                 line(Icons.terrain_outlined, 'Биіктік: ${location.altitude.toStringAsFixed(0)} м'),
+                const SizedBox(height: 16),
+                // Wrap: тар экранда екінші батырма келесі жолға түседі.
+                Wrap(
+                  spacing: 10,
+                  runSpacing: 10,
+                  children: [
+                    FilledButton.tonalIcon(
+                      onPressed: () => Navigator.push(
+                        context,
+                        MaterialPageRoute(builder: (_) => DiaryMapScreen(focusEntryId: entry.id)),
+                      ),
+                      icon: const Icon(Icons.map_outlined),
+                      label: const Text('Картада көру'),
+                    ),
+                    OutlinedButton.icon(
+                      onPressed: () => showOpenInMapsSheet(
+                        context,
+                        latitude: location.latitude,
+                        longitude: location.longitude,
+                        label: entry.caption,
+                      ),
+                      icon: const Icon(Icons.directions),
+                      label: const Text('Маршрут'),
+                    ),
+                  ],
+                ),
               ],
             ],
           ),

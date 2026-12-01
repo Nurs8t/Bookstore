@@ -10,6 +10,7 @@ import 'package:kazakh_book_shop/blocs/diary/diary_cubit.dart';
 import 'package:kazakh_book_shop/models/diary_entry.dart';
 import 'package:kazakh_book_shop/screens/diary_map_screen.dart';
 import 'package:kazakh_book_shop/services/database_helper.dart';
+import 'package:kazakh_book_shop/services/maps_launcher.dart';
 import 'package:kazakh_book_shop/services/location_service.dart';
 
 /// Оқырман күнделігі: модель, GPS логикасы (нағыз GPS-сіз), Cubit + SQLite + файлдар.
@@ -78,6 +79,27 @@ void main() {
 
       final many = DiaryMapScreen.optionsFor([a, b]);
       expect(many.initialCameraFit, isNotNull);
+    });
+
+    test('«Маршрут» сілтемелері: Apple Maps, Google Maps, 2GIS', () {
+      const lat = 43.238949, lng = 76.889709;
+
+      final apple = MapsLauncher.uriFor(MapsApp.apple, lat, lng, label: 'Кампус');
+      expect(apple.host, 'maps.apple.com');
+      expect(apple.queryParameters['ll'], '43.238949,76.889709');
+      expect(apple.queryParameters['q'], 'Кампус');
+
+      final google = MapsLauncher.uriFor(MapsApp.google, lat, lng);
+      expect(google.host, 'www.google.com');
+      expect(google.queryParameters['query'], '43.238949,76.889709');
+
+      // 2GIS-те реті керісінше: бойлық, сосын ендік.
+      expect(MapsLauncher.uriFor(MapsApp.twoGis, lat, lng).toString(), 'https://2gis.kz/geo/76.889709,43.238949');
+    });
+
+    test('Барлық карта қолданбасы тізімде бір-бір реттен', () {
+      expect(MapsLauncher.ordered.toSet(), MapsApp.values.toSet());
+      expect(MapsLauncher.ordered.length, MapsApp.values.length);
     });
   });
 

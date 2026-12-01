@@ -23,6 +23,7 @@ import 'package:kazakh_book_shop/screens/book_detail_screen.dart';
 import 'package:kazakh_book_shop/screens/cart_screen.dart';
 import 'package:kazakh_book_shop/screens/catalog_screen.dart';
 import 'package:kazakh_book_shop/screens/checkout_screen.dart';
+import 'package:kazakh_book_shop/screens/diary_map_screen.dart';
 import 'package:kazakh_book_shop/screens/diary_screen.dart';
 import 'package:kazakh_book_shop/screens/favorites_screen.dart';
 import 'package:kazakh_book_shop/screens/login_screen.dart';
@@ -68,6 +69,19 @@ void main() {
     'Баптаулар': () => const SettingsScreen(),
     'Оқырман күнделігі': () => DiaryScreen(initialBookTitle: _books.first.title),
     'Күнделік жазбасы': () => DiaryEntryScreen(entry: _diary.first, photoPath: '/no/such/photo.jpg'),
+    // Картаның өзі тестке кірмейді (плиткалар интернеттен), бірақ астындағы карусель кіреді.
+    'Карта каруселі': () => Scaffold(
+          body: Align(
+            alignment: Alignment.bottomCenter,
+            child: DiaryEntriesCarousel(
+              entries: _diary.where((e) => e.location != null).toList(),
+              controller: PageController(viewportFraction: 0.88),
+              selectedIndex: 0,
+              photoPathOf: (_) => '/no/such/photo.jpg',
+              onPageChanged: (_) {},
+            ),
+          ),
+        ),
   };
 
   setUp(() {
