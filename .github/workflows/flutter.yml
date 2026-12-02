@@ -20,10 +20,12 @@ jobs:
       - name: Кодты жүктеу
         uses: actions/checkout@v4
 
-      - name: Flutter орнату (stable)
+      # Әзірлеушінің Mac-тағы нұсқасымен бірдей — CI мен компьютердегі нәтиже сәйкес болуы үшін.
+      - name: Flutter орнату (3.47.2)
         uses: subosito/flutter-action@v2
         with:
           channel: stable
+          flutter-version: 3.47.2
           cache: true
 
       # SQLite тесттері sqflite_common_ffi арқылы жүйелік libsqlite3 кітапханасын қолданады.
