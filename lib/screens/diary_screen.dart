@@ -8,6 +8,7 @@ import '../blocs/diary/diary_cubit.dart';
 import '../blocs/favorites/favorites_cubit.dart';
 import '../blocs/orders/orders_cubit.dart';
 import '../models/diary_entry.dart';
+import '../services/address_service.dart';
 import '../services/location_service.dart';
 import '../services/maps_launcher.dart';
 import '../services/media_service.dart';
@@ -25,7 +26,13 @@ import 'diary_map_screen.dart';
 /// Жаңа жазбаның жобасы (сурет, координаттар, мәтін) — ephemeral state, сондықтан
 /// StatefulWidget. Сақталған жазбалар — app state, DiaryCubit-те.
 class DiaryScreen extends StatefulWidget {
-  const DiaryScreen({super.key, this.initialBookTitle, this.media, this.location});
+  const DiaryScreen({
+    super.key,
+    this.initialBookTitle,
+    this.media,
+    this.location,
+    this.addressLookup,
+  });
 
   /// Кітап бетінен ашылса — сол кітап алдын ала таңдалады.
   final String? initialBookTitle;
@@ -33,6 +40,7 @@ class DiaryScreen extends StatefulWidget {
   /// Тесттерде ауыстыру үшін.
   final MediaService? media;
   final LocationService? location;
+  final AddressLookup? addressLookup;
 
   @override
   State<DiaryScreen> createState() => _DiaryScreenState();
@@ -41,11 +49,14 @@ class DiaryScreen extends StatefulWidget {
 class _DiaryScreenState extends State<DiaryScreen> {
   late final MediaService _media = widget.media ?? MediaService();
   late final LocationService _location = widget.location ?? LocationService();
+  late final AddressLookup _addresses = widget.addressLookup ?? const GeocodingAddressLookup();
   final _captionController = TextEditingController();
 
   String? _photoPath; // уақытша файл (image_picker)
   GeoFix? _fix;
   bool _locating = false;
+  String? _address; // координаттан анықталған мекенжай
+  bool _resolvingAddress = false;
   String? _locationNote; // рұқсат берілмесе — панельде түсіндірме
   late String? _bookTitle = widget.initialBookTitle;
   String? _captionError;
@@ -123,7 +134,11 @@ class _DiaryScreenState extends State<DiaryScreen> {
 
     switch (result) {
       case LocationFound(:final fix):
-        setState(() => _fix = fix);
+        setState(() {
+          _fix = fix;
+          _address = null;
+        });
+        await _resolveAddress(fix);
       case LocationServiceDisabled():
         setState(() => _locationNote = 'Құрылғыда геолокация өшірулі');
         await _openSettingsDialog(
@@ -147,6 +162,18 @@ class _DiaryScreenState extends State<DiaryScreen> {
     }
   }
 
+  /// Координаттан мекенжай: «Жандосов көшесі, 55, Алматы». Интернет болмаса — жай координат қалады.
+  Future<void> _resolveAddress(GeoFix fix) async {
+    setState(() => _resolvingAddress = true);
+    final address = await _addresses.addressOf(fix.latitude, fix.longitude);
+    if (!mounted) return;
+    setState(() {
+      _resolvingAddress = false;
+      // Осы уақытта жаңа координат алынып қалса — ескі мекенжайды қоймаймыз.
+      if (identical(_fix, fix)) _address = address;
+    });
+  }
+
   // ---------------------------------------------------------------- сақтау
 
   Future<void> _save() async {
@@ -168,12 +195,14 @@ class _DiaryScreenState extends State<DiaryScreen> {
             caption: caption,
             bookTitle: _bookTitle,
             location: _fix,
+            address: _address,
           );
       if (!mounted) return;
       _captionController.clear();
       setState(() {
         _photoPath = null;
         _fix = null;
+        _address = null;
         _locationNote = null;
         _saving = false;
       });
@@ -264,7 +293,13 @@ class _DiaryScreenState extends State<DiaryScreen> {
                 onClear: _photoPath == null || _saving ? null : () => setState(() => _photoPath = null),
               ),
               const SizedBox(height: 12),
-              _GpsPanel(fix: _fix, locating: _locating, note: _locationNote),
+              _GpsPanel(
+                fix: _fix,
+                locating: _locating,
+                note: _locationNote,
+                address: _address,
+                resolvingAddress: _resolvingAddress,
+              ),
               const SizedBox(height: 12),
               Row(
                 children: [
@@ -464,8 +499,16 @@ class _GpsPanel extends StatelessWidget {
   final GeoFix? fix;
   final bool locating;
   final String? note;
+  final String? address;
+  final bool resolvingAddress;
 
-  const _GpsPanel({required this.fix, required this.locating, this.note});
+  const _GpsPanel({
+    required this.fix,
+    required this.locating,
+    this.note,
+    this.address,
+    this.resolvingAddress = false,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -508,7 +551,29 @@ class _GpsPanel extends StatelessWidget {
       );
     } else {
       content = Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          // Мекенжай — ең үстінде, үлкен әріппен: адамға сандардан гөрі түсінікті.
+          Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Icon(Icons.home_work_outlined, size: 22, color: context.accent),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: resolvingAddress
+                      ? Text('Мекенжай анықталуда…', style: TextStyle(color: Colors.grey.shade600))
+                      : Text(
+                          address ?? 'Мекенжай анықталмады (интернет жоқ па?)',
+                          style: address == null
+                              ? TextStyle(color: Colors.grey.shade600)
+                              : const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                        ),
+                ),
+              ],
+            ),
+          ),
           row(Icons.place_outlined, 'Ендік', f.latitude.toStringAsFixed(6)),
           row(Icons.place_outlined, 'Бойлық', f.longitude.toStringAsFixed(6)),
           row(Icons.gps_fixed, 'Дәлдік', '± ${f.accuracy.toStringAsFixed(1)} м'),
@@ -614,7 +679,7 @@ class _DiaryEntryCard extends StatelessWidget {
                         ),
                       const SizedBox(height: 4),
                       Text(
-                        location == null ? '📍 Координатсыз' : '📍 ${location.shortLabel}',
+                        location == null ? '📍 Координатсыз' : '📍 ${entry.placeLabel}',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: grey,
@@ -702,6 +767,7 @@ class DiaryEntryScreen extends StatelessWidget {
               if (location == null)
                 line(Icons.location_off_outlined, 'Координаттар жоқ (рұқсат берілмеген)')
               else ...[
+                if (entry.address != null) line(Icons.home_work_outlined, entry.address!),
                 line(Icons.place_outlined, location.shortLabel),
                 line(Icons.gps_fixed, 'Дәлдік: ± ${location.accuracy.toStringAsFixed(1)} м'),
                 line(Icons.terrain_outlined, 'Биіктік: ${location.altitude.toStringAsFixed(0)} м'),

@@ -38,6 +38,10 @@ class DiaryEntry {
 
   /// Пайдаланушы геолокацияға рұқсат бермесе — null (жазба координатсыз сақталады).
   final GeoFix? location;
+
+  /// Координаттан анықталған мекенжай («Жандосов көшесі, 55, Алматы»).
+  /// Интернет болмаса немесе анықталмаса — null.
+  final String? address;
   final DateTime createdAt;
 
   const DiaryEntry({
@@ -46,8 +50,12 @@ class DiaryEntry {
     required this.caption,
     this.bookTitle,
     this.location,
+    this.address,
     required this.createdAt,
   });
+
+  /// Тізімде көрсетуге: мекенжай болса — сол, әйтпесе координаттар.
+  String? get placeLabel => address ?? location?.shortLabel;
 
   DiaryEntry withId(int newId) => DiaryEntry(
         id: newId,
@@ -55,6 +63,7 @@ class DiaryEntry {
         caption: caption,
         bookTitle: bookTitle,
         location: location,
+        address: address,
         createdAt: createdAt,
       );
 
@@ -68,6 +77,7 @@ class DiaryEntry {
         'accuracy': location?.accuracy,
         'altitude': location?.altitude,
         'located_at': location?.timestamp.millisecondsSinceEpoch,
+        'address': address,
         'created_at': createdAt.millisecondsSinceEpoch,
       };
 
@@ -91,6 +101,7 @@ class DiaryEntry {
                   ? created
                   : DateTime.fromMillisecondsSinceEpoch(row['located_at'] as int),
             ),
+      address: row['address'] as String?,
       createdAt: created,
     );
   }

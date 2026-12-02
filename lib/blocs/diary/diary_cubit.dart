@@ -60,6 +60,7 @@ class DiaryCubit extends Cubit<DiaryState> {
     required String caption,
     String? bookTitle,
     GeoFix? location,
+    String? address,
   }) async {
     final dir = state.photosDir ?? await _photosDirectory();
     final fileName = await MediaService.persist(tempPhotoPath, dir);
@@ -69,6 +70,7 @@ class DiaryCubit extends Cubit<DiaryState> {
         caption: caption.trim(),
         bookTitle: bookTitle,
         location: location,
+        address: location == null ? null : address,
         createdAt: DateTime.now(),
       );
       final saved = entry.withId(await _db.insertDiaryEntry(entry));

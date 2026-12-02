@@ -158,8 +158,34 @@ void main() {
 
       await db.insertOrder(OrderRecord.fromCart([const CartItem(book: _abai)], delivery: _courier));
       expect((await db.getOrders()).length, 2);
-      expect((await (await db.database).getVersion()), 3);
+      expect((await (await db.database).getVersion()), 4);
       expect(await db.getDiaryEntries(), isEmpty); // v3 кестесі де қосылды
+    });
+
+    test('Миграция v3 → v4: күнделік жазбалары сақталады, address бағаны қосылады', () async {
+      final old = await databaseFactory.openDatabase(
+        path,
+        options: OpenDatabaseOptions(
+          version: 3,
+          onCreate: (d, _) => d.execute('CREATE TABLE diary_entries (id INTEGER PRIMARY KEY AUTOINCREMENT, '
+              'photo_file TEXT NOT NULL, caption TEXT NOT NULL, book_title TEXT, latitude REAL, longitude REAL, '
+              'accuracy REAL, altitude REAL, located_at INTEGER, created_at INTEGER NOT NULL)'),
+        ),
+      );
+      await old.insert('diary_entries', {
+        'photo_file': 'old.jpg',
+        'caption': 'Ескі жазба',
+        'latitude': 43.238949,
+        'longitude': 76.889709,
+        'created_at': 0,
+      });
+      await old.close();
+
+      final entries = await db.getDiaryEntries(); // onUpgrade(3, 4)
+      expect(entries.single.caption, 'Ескі жазба');
+      expect(entries.single.address, isNull);
+      expect(entries.single.placeLabel, '43.2389° N, 76.8897° E');
+      expect(await (await db.database).getVersion(), 4);
     });
   });
 }

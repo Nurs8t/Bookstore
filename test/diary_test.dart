@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:geocoding/geocoding.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:path/path.dart' as p;
@@ -9,6 +10,7 @@ import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:kazakh_book_shop/blocs/diary/diary_cubit.dart';
 import 'package:kazakh_book_shop/models/diary_entry.dart';
 import 'package:kazakh_book_shop/screens/diary_map_screen.dart';
+import 'package:kazakh_book_shop/services/address_service.dart';
 import 'package:kazakh_book_shop/services/database_helper.dart';
 import 'package:kazakh_book_shop/services/maps_launcher.dart';
 import 'package:kazakh_book_shop/services/location_service.dart';
@@ -55,6 +57,43 @@ void main() {
     test('Координатсыз жазба (рұқсат берілмеген)', () {
       final entry = DiaryEntry(photoFile: 'a.jpg', caption: 'Үйде', createdAt: DateTime(2026));
       expect(DiaryEntry.fromRow(entry.toRow()).location, isNull);
+    });
+  });
+
+  group('Мекенжай (reverse geocoding)', () {
+    test('Көше, үй, қала', () {
+      final p = Placemark(thoroughfare: 'Жандосов көшесі', subThoroughfare: '55', locality: 'Алматы', country: 'Қазақстан');
+      expect(formatPlacemark(p), 'Жандосов көшесі, 55, Алматы');
+    });
+
+    test('Көше белгісіз → аудан + қала', () {
+      final p = Placemark(subLocality: 'Бостандық ауданы', locality: 'Алматы');
+      expect(formatPlacemark(p), 'Бостандық ауданы, Алматы');
+    });
+
+    test('Қала белгісіз → облыс; бос мәндер мен қайталау алынып тасталады', () {
+      final p = Placemark(name: 'Алматы облысы', administrativeArea: 'Алматы облысы', thoroughfare: '  ');
+      expect(formatPlacemark(p), 'Алматы облысы');
+    });
+
+    test('Ештеңе жоқ → null', () {
+      expect(formatPlacemark(Placemark()), isNull);
+    });
+
+    test('Мекенжай жазбамен бірге сақталады; тізімде координаттың орнына көрінеді', () {
+      final entry = DiaryEntry(
+        photoFile: 'a.jpg',
+        caption: 'Кампус',
+        location: narxoz,
+        address: 'Жандосов көшесі, 55, Алматы',
+        createdAt: DateTime(2026),
+      );
+      final back = DiaryEntry.fromRow(entry.toRow());
+      expect(back.address, 'Жандосов көшесі, 55, Алматы');
+      expect(back.placeLabel, 'Жандосов көшесі, 55, Алматы');
+
+      final noAddress = DiaryEntry(photoFile: 'a.jpg', caption: 'x', location: narxoz, createdAt: DateTime(2026));
+      expect(noAddress.placeLabel, '43.2389° N, 76.8897° E');
     });
   });
 

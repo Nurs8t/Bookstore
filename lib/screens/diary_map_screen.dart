@@ -482,7 +482,7 @@ class _EntryMapCard extends StatelessWidget {
                             ),
                           Flexible(
                             child: Text(
-                              '📍 ${location.shortLabel}',
+                              '📍 ${entry.placeLabel ?? location.shortLabel}',
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: grey,

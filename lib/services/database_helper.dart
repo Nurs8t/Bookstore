@@ -29,7 +29,8 @@ class DatabaseHelper {
   /// v1 — алғашқы 4 кесте.
   /// v2 — orders кестесіне жеткізу мәліметтері (delivery_json, delivery_fee).
   /// v3 — diary_entries кестесі (оқырман күнделігі).
-  static const int _dbVersion = 3;
+  /// v4 — diary_entries кестесіне мекенжай (address).
+  static const int _dbVersion = 4;
 
   // Кесте атаулары
   static const String tableCart = 'cart_items';
@@ -50,6 +51,7 @@ class DatabaseHelper {
       accuracy    REAL,
       altitude    REAL,
       located_at  INTEGER,
+      address     TEXT,
       created_at  INTEGER NOT NULL
     )
   ''';
@@ -133,7 +135,10 @@ class DatabaseHelper {
           'ALTER TABLE $tableOrders ADD COLUMN delivery_fee INTEGER NOT NULL DEFAULT 0');
     }
     if (oldVersion < 3) {
+      // v3-тің жаңа кестесі бірден v4 бағанымен (address) жасалады.
       await db.execute(_createDiarySql);
+    } else if (oldVersion < 4) {
+      await db.execute('ALTER TABLE $tableDiary ADD COLUMN address TEXT');
     }
   }
 

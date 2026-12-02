@@ -28,6 +28,7 @@ dependencies:
   flutter_map: ^7.0.2        # OpenStreetMap картасы (күнделік жазбалары)
   latlong2: ^0.9.1           # LatLng — карта координаттары
   url_launcher: ^6.3.1       # Apple Maps / Google Maps / 2GIS-те ашу
+  geocoding: ^3.0.0          # координат → мекенжай (reverse geocoding)
 
 dev_dependencies:
   flutter_test:

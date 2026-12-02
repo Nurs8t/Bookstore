@@ -67,6 +67,7 @@ Narxoz University · Cross-Platform Mobile Development · **Capstone Project**
 - Кітаптың немесе оқыған жердің суреті: **камера** (`ImageSource.camera`) немесе **галерея** (`ImageSource.gallery`) — батырмалар немесе төменгі парақ (bottom sheet)
 - Сығымдау: `imageQuality: 80`, `maxWidth: 1080`; алдын ала қарау `ClipRRect` + `Image.file(File(path))`, сурет жоқ болса — камера белгішесі
 - GPS (`geolocator`): ендік, бойлық, дәлдік (± м), биіктік, уақыт; іздеу кезінде спиннер; сурет түскен соң координаттар автоматты түрде алынады
+- **Мекенжай** (`geocoding`, reverse geocoding): координаттар «Жандосов көшесі, 55, Алматы» сияқты мекенжайға айналады; жазбамен бірге сақталады (дерекқор v4), тізімде, картада және жазба бетінде көрінеді; интернет болмаса — координаттар қалады
 - Рұқсаттар: GPS өшірулі болса — `Geolocator.openLocationSettings()` терезесі; бас тартса — жазба координатсыз сақталады; «Қайта сұрамау» — қолданба баптауларын ашу (`openAppSettings`)
 - Жазбаға кітап байланыстыруға болады (таңдаулылар мен сатып алынғандардан); кітап бетіндегі 📷 батырмасы күнделікті сол кітаппен ашады
 - Офлайн: сурет `Documents/diary_photos` папкасына көшіріледі, метадеректер (файл аты, жазба, координаттар, уақыт) — SQLite `diary_entries` (дерекқор v3)
@@ -161,7 +162,7 @@ test/                          # модельдер, API, SQLite, BLoC (bloc_tes
 ```
 
 ## 🛠 Технологиялар
-Flutter · Dart 3 · `flutter_bloc` + `equatable` · `provider` · `http` · `sqflite` · `shared_preferences` · `flutter_secure_storage` · `crypto` · `image_picker` · `geolocator` · `permission_handler` · `path_provider` · `local_auth` · `flutter_map` · `latlong2` · `url_launcher` · `flutter_test` + `bloc_test` + `sqflite_common_ffi`
+Flutter · Dart 3 · `flutter_bloc` + `equatable` · `provider` · `http` · `sqflite` · `shared_preferences` · `flutter_secure_storage` · `crypto` · `image_picker` · `geolocator` · `permission_handler` · `path_provider` · `local_auth` · `flutter_map` · `latlong2` · `url_launcher` · `geocoding` · `flutter_test` + `bloc_test` + `sqflite_common_ffi`
 
 ## ▶️ Іске қосу
 ```bash
