@@ -62,22 +62,22 @@ void main() {
 
   group('Мекенжай (reverse geocoding)', () {
     test('Көше, үй, қала', () {
-      final p = Placemark(thoroughfare: 'Жандосов көшесі', subThoroughfare: '55', locality: 'Алматы', country: 'Қазақстан');
+      const p = Placemark(thoroughfare: 'Жандосов көшесі', subThoroughfare: '55', locality: 'Алматы', country: 'Қазақстан');
       expect(formatPlacemark(p), 'Жандосов көшесі, 55, Алматы');
     });
 
     test('Көше белгісіз → аудан + қала', () {
-      final p = Placemark(subLocality: 'Бостандық ауданы', locality: 'Алматы');
+      const p = Placemark(subLocality: 'Бостандық ауданы', locality: 'Алматы');
       expect(formatPlacemark(p), 'Бостандық ауданы, Алматы');
     });
 
     test('Қала белгісіз → облыс; бос мәндер мен қайталау алынып тасталады', () {
-      final p = Placemark(name: 'Алматы облысы', administrativeArea: 'Алматы облысы', thoroughfare: '  ');
+      const p = Placemark(name: 'Алматы облысы', administrativeArea: 'Алматы облысы', thoroughfare: '  ');
       expect(formatPlacemark(p), 'Алматы облысы');
     });
 
     test('Ештеңе жоқ → null', () {
-      expect(formatPlacemark(Placemark()), isNull);
+      expect(formatPlacemark(const Placemark()), isNull);
     });
 
     test('Мекенжай жазбамен бірге сақталады; тізімде координаттың орнына көрінеді', () {
