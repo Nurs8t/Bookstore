@@ -436,8 +436,6 @@ class _BookInfo extends StatelessWidget {
           label: const Text('Тізімге кері қайту'),
           style: OutlinedButton.styleFrom(
             minimumSize: const Size(double.infinity, 48),
-            shape:
-                RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
           ),
         ),
       ],
@@ -550,8 +548,6 @@ class _BottomActionBar extends StatelessWidget {
                     backgroundColor:
                         inCart ? Colors.green.shade700 : AppTheme.primary,
                     padding: const EdgeInsets.symmetric(vertical: 16),
-                    shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12)),
                   ),
                 ),
               ),

@@ -366,7 +366,6 @@ class _DiaryScreenState extends State<DiaryScreen> {
                   backgroundColor: AppTheme.primary,
                   foregroundColor: Colors.white,
                   minimumSize: const Size.fromHeight(50),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                 ),
                 icon: _saving
                     ? const SizedBox(

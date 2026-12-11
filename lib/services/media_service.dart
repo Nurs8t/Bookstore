@@ -85,9 +85,9 @@ class MediaService {
   }
 
   /// Уақытша суретті тұрақты папкаға көшіреді. Қайтаратыны — файл АТЫ.
-  static Future<String> persist(String tempPath, String photosDir) async {
+  static Future<String> persist(String tempPath, String photosDir, {String prefix = 'diary'}) async {
     final ext = p.extension(tempPath).isEmpty ? '.jpg' : p.extension(tempPath);
-    final name = 'diary_${DateTime.now().microsecondsSinceEpoch}$ext';
+    final name = '${prefix}_${DateTime.now().microsecondsSinceEpoch}$ext';
     await File(tempPath).copy(p.join(photosDir, name));
     return name;
   }

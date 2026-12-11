@@ -10,6 +10,7 @@ import '../blocs/cart/cart_bloc.dart';
 import '../providers/user_provider.dart';
 import '../utils/app_theme.dart';
 import '../utils/formatters.dart';
+import '../widgets/avatar_picker.dart';
 import 'diary_screen.dart';
 import 'login_screen.dart';
 import 'orders_screen.dart';
@@ -47,19 +48,11 @@ class ProfileScreen extends StatelessWidget {
             padding: const EdgeInsets.all(16),
             children: [
               Center(
-                child: CircleAvatar(
-                  radius: 48,
-                  backgroundColor: Colors.brown.shade300,
-                  foregroundImage: const AssetImage('assets/123.jpeg'),
-                  onForegroundImageError: (_, __) {},
-                  child: Text(
-                    user?.initials ?? '?',
-                    style: const TextStyle(
-                      fontSize: 30,
-                      color: Colors.white,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
+                child: AvatarPicker(
+                  initials: user?.initials ??
+                      (account != null && account.username.isNotEmpty
+                          ? account.username.trim()[0].toUpperCase()
+                          : '?'),
                 ),
               ),
               const SizedBox(height: 12),
@@ -126,8 +119,6 @@ class ProfileScreen extends StatelessWidget {
                   style: FilledButton.styleFrom(
                     backgroundColor: AppTheme.primary,
                     minimumSize: const Size(double.infinity, 50),
-                    shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12)),
                   ),
                 ),
               const SizedBox(height: 8),

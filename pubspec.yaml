@@ -50,6 +50,7 @@ flutter:
     - assets/my_book3.jpeg
     - assets/my_book4.jpeg
     - assets/my_book5.jpeg
+    - assets/branding/app_icon.png
 
 # ---------- Қолданба белгішесі ----------
 # Генерациялау: dart run flutter_launcher_icons

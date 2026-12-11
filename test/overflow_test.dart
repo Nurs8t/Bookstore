@@ -18,6 +18,7 @@ import 'package:kazakh_book_shop/models/diary_entry.dart';
 import 'package:kazakh_book_shop/models/order.dart';
 import 'package:kazakh_book_shop/providers/notes_provider.dart';
 import 'package:kazakh_book_shop/providers/settings_provider.dart';
+import 'package:kazakh_book_shop/providers/avatar_provider.dart';
 import 'package:kazakh_book_shop/providers/user_provider.dart';
 import 'package:kazakh_book_shop/screens/book_detail_screen.dart';
 import 'package:kazakh_book_shop/screens/cart_screen.dart';
@@ -27,6 +28,7 @@ import 'package:kazakh_book_shop/screens/diary_map_screen.dart';
 import 'package:kazakh_book_shop/screens/diary_screen.dart';
 import 'package:kazakh_book_shop/screens/favorites_screen.dart';
 import 'package:kazakh_book_shop/screens/login_screen.dart';
+import 'package:kazakh_book_shop/screens/onboarding_screen.dart';
 import 'package:kazakh_book_shop/screens/orders_screen.dart';
 import 'package:kazakh_book_shop/screens/profile_screen.dart';
 import 'package:kazakh_book_shop/screens/registration_screen.dart';
@@ -54,6 +56,7 @@ void main() {
 
   /// Әр экран: атауы → виджет жасайтын функция.
   final screens = <String, Widget Function()>{
+    'Таныстыру': () => OnboardingScreen(next: (_) => const LoginScreen()),
     'Кіру': () => const LoginScreen(),
     'Тіркелу': () => const RegistrationScreen(),
     'Каталог (тізім)': () => CatalogScreen(bloc: _SeededCatalogBloc(CatalogLoaded(books: _books))),
@@ -180,6 +183,7 @@ class _App extends StatelessWidget {
           ChangeNotifierProvider(create: (_) => SettingsProvider()),
           ChangeNotifierProvider(create: (_) => NotesProvider()),
           ChangeNotifierProvider(create: (_) => UserProvider()),
+          ChangeNotifierProvider(create: (_) => AvatarProvider()),
         ],
         child: MaterialApp(
           theme: AppTheme.light,

@@ -13,8 +13,10 @@ import 'blocs/favorites/favorites_cubit.dart';
 import 'blocs/orders/orders_cubit.dart';
 import 'providers/notes_provider.dart';
 import 'providers/settings_provider.dart';
+import 'providers/avatar_provider.dart';
 import 'providers/user_provider.dart';
 import 'screens/lock_screen.dart';
+import 'screens/onboarding_screen.dart';
 import 'services/deep_link_service.dart';
 import 'screens/login_screen.dart';
 import 'screens/root_screen.dart';
@@ -53,6 +55,8 @@ Future<void> main() async {
     // Тек іске қосылған сәттегі мән: баптауларда қосқышты басқанда
     // ашық тұрған экран кенет құлыпталып қалмауы үшін.
     lockOnStart: session != null && settings.biometricLock,
+    // Алғаш ашылғанда — таныстыру экрандары (бір рет).
+    showOnboarding: session == null && !(prefs?.getBool(OnboardingScreen.prefsKey) ?? false),
   ));
 
   // Deep Linking: narxoz://store/product/{id} → кітап беті.
@@ -67,6 +71,7 @@ class BookShopApp extends StatelessWidget {
     this.notes,
     this.session,
     this.lockOnStart = false,
+    this.showOnboarding = false,
   });
 
   /// main() ішінде алдын ала жүктелген баптаулар мен жазбалар.
@@ -79,6 +84,9 @@ class BookShopApp extends StatelessWidget {
 
   /// true — бірінші экран Face ID құлпы (LockScreen).
   final bool lockOnStart;
+
+  /// true — бірінші экран таныстыру (OnboardingScreen), содан кейін кіру.
+  final bool showOnboarding;
 
   @override
   Widget build(BuildContext context) {
@@ -101,6 +109,8 @@ class BookShopApp extends StatelessWidget {
           ChangeNotifierProvider(create: (_) => notes ?? NotesProvider()),
           // Қолданушы профилі — shared_preferences.
           ChangeNotifierProvider(create: (_) => UserProvider()..load()),
+          // Профиль суреті (камера / галерея)
+          ChangeNotifierProvider(create: (_) => AvatarProvider()..load()),
         ],
         child: Consumer<SettingsProvider>(
           builder: (context, settings, _) => MaterialApp(
@@ -121,9 +131,11 @@ class BookShopApp extends StatelessWidget {
                 child: child!,
               );
             },
-            home: session == null
-                ? const LoginScreen()
-                : (lockOnStart ? const LockScreen() : const RootScreen()),
+            home: session != null
+                ? (lockOnStart ? const LockScreen() : const RootScreen())
+                : showOnboarding
+                    ? OnboardingScreen(next: (_) => const LoginScreen())
+                    : const LoginScreen(),
           ),
         ),
       ),

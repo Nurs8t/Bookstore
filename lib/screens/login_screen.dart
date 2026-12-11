@@ -93,7 +93,19 @@ class _LoginScreenState extends State<LoginScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        Icon(Icons.auto_stories, size: 64, color: context.accent),
+                        // Қолданба белгішесі (ашық кітап + шаңырақ)
+                        Center(
+                          child: ClipRRect(
+                            borderRadius: BorderRadius.circular(22),
+                            child: Image.asset(
+                              'assets/branding/app_icon.png',
+                              width: 88,
+                              height: 88,
+                              errorBuilder: (_, __, ___) =>
+                                  Icon(Icons.auto_stories, size: 64, color: context.accent),
+                            ),
+                          ),
+                        ),
                         const SizedBox(height: 12),
                         const Text(
                           'Қазақ әдебиеті дүкені',
@@ -154,9 +166,6 @@ class _LoginScreenState extends State<LoginScreen> {
                                   style: FilledButton.styleFrom(
                                     backgroundColor: AppTheme.primary,
                                     foregroundColor: Colors.white,
-                                    shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(12),
-                                    ),
                                   ),
                                 ),
                         ),
