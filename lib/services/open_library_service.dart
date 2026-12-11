@@ -92,10 +92,16 @@ String transliterateKazakh(String text) {
     'ъ': '', 'ы': 'y', 'і': 'i', 'ь': '', 'э': 'e', 'ю': 'iu', 'я': 'ia',
   };
   final out = StringBuffer();
+  var previous = '';
   for (final rune in text.runes) {
     final ch = String.fromCharCode(rune);
     final lower = ch.toLowerCase();
-    final latin = map[lower];
+    var latin = map[lower];
+    // «ия», «ію» → «ia», «iu» (Ілияс → Ilias, iia емес)
+    if (latin != null && (lower == 'я' || lower == 'ю') && 'иіий'.contains(previous)) {
+      latin = latin.substring(1);
+    }
+    previous = lower;
     if (latin == null) {
       out.write(ch);
     } else if (ch != lower && latin.isNotEmpty) {
