@@ -192,7 +192,6 @@ class _CartItemTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cart = context.read<CartBloc>();
     final book = item.book;
 
     return Card(
@@ -230,8 +229,10 @@ class _CartItemTile extends StatelessWidget {
                     children: [
                       _QuantityStepper(
                         quantity: item.quantity,
-                        onDecrement: () => cart.add(DecrementProductEvent(book.id)),
-                        onIncrement: () => cart.add(AddProductEvent(book)),
+                        // context.read — тек басқанда (build ішінде емес): тыңдамай, event жібереді.
+                        onDecrement: () =>
+                            context.read<CartBloc>().add(DecrementProductEvent(book.id)),
+                        onIncrement: () => context.read<CartBloc>().add(AddProductEvent(book)),
                       ),
                       const SizedBox(width: 8),
                       Expanded(
@@ -255,7 +256,7 @@ class _CartItemTile extends StatelessWidget {
               tooltip: 'Себеттен өшіру',
               visualDensity: VisualDensity.compact,
               icon: Icon(Icons.close, color: Colors.red.shade400),
-              onPressed: () => cart.add(RemoveProductEvent(book.id)),
+              onPressed: () => context.read<CartBloc>().add(RemoveProductEvent(book.id)),
             ),
           ],
         ),

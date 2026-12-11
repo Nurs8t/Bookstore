@@ -85,6 +85,17 @@ Narxoz University · Cross-Platform Mobile Development · **Capstone Project**
 - Биометрия жоқ немесе тым көп сәтсіз әрекет болса — түсінікті хабар, қолданба құламайды
 - Сессия токені бәрібір Keychain / KeyStore-да; Face ID — оған қосымша қорғау қабаты
 
+**🔗 Deep Linking** (`app_links`)
+- `narxoz://store/product/{id}` сілтемесі қолданбаны ашып, сол кітаптың бетін көрсетеді (қолданба жабық болса да, ашық болса да)
+- iOS: `CFBundleURLSchemes` (Info.plist), Android: `intent-filter` (AndroidManifest.xml)
+- Face ID құлпы тұрса, сілтеме құлып ашылғанша күтеді; кітап табылмаса немесе сілтеме қате болса — хабар
+- Тексеру: `xcrun simctl openurl booted "narxoz://store/product/2"` (iOS симуляторы) немесе `adb shell am start -a android.intent.action.VIEW -d "narxoz://store/product/2"` (Android)
+
+**🎨 Белгіше және ашылу экраны**
+- Өз белгішеміз: ашық кітап және шаңырақ (`flutter_launcher_icons`, Android adaptive icon)
+- Ашылу экраны: `flutter_native_splash` (жарық / қараңғы, Android 12+)
+- Бастапқы суреттер — `assets/branding/`; нативті файлдарды GitHub Actions генерациялайды
+
 **👤 Профиль**
 - Тіркелу формасы: аты-жөні, email, құпиясөз және растау, рөл таңдау, хабарлама, шарттарды қабылдау
 - Әр өрісті тексеру (валидация) және сәтті тіркелу диалогы
@@ -162,7 +173,7 @@ test/                          # модельдер, API, SQLite, BLoC (bloc_tes
 ```
 
 ## 🛠 Технологиялар
-Flutter · Dart 3 · `flutter_bloc` + `equatable` · `provider` · `http` · `sqflite` · `shared_preferences` · `flutter_secure_storage` · `crypto` · `image_picker` · `geolocator` · `permission_handler` · `path_provider` · `local_auth` · `flutter_map` · `latlong2` · `url_launcher` · `geocoding` · `flutter_test` + `bloc_test` + `sqflite_common_ffi`
+Flutter · Dart 3 · `flutter_bloc` + `equatable` · `provider` · `http` · `sqflite` · `shared_preferences` · `flutter_secure_storage` · `crypto` · `image_picker` · `geolocator` · `permission_handler` · `path_provider` · `local_auth` · `flutter_map` · `latlong2` · `url_launcher` · `geocoding` · `app_links` · `flutter_launcher_icons` · `flutter_native_splash` · `flutter_test` + `bloc_test` + `sqflite_common_ffi`
 
 ## ▶️ Іске қосу
 ```bash

@@ -6,6 +6,21 @@
 	<string>Оқырман күнделігіне кітаптың немесе оқыған жеріңіздің суретін түсіру үшін камера қажет.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Күнделікке галереядағы суретті таңдау үшін фотосуреттерге рұқсат қажет.</string>
+	<!-- Deep Linking: narxoz://store/product/{id} -->
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>kz.narxoz.bookshop</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>narxoz</string>
+			</array>
+		</dict>
+	</array>
+	<!-- Сілтемені Flutter-дің өз Navigator-ы емес, app_links өңдейді -->
+	<key>FlutterDeepLinkingEnabled</key>
+	<false/>
 	<key>NSFaceIDUsageDescription</key>
 	<string>Аккаунтыңызды Face ID арқылы қорғау үшін — қолданба ашылғанда тек сіз кіре аласыз.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
@@ -15,7 +30,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
-	<string>Kazakh Book Shop</string>
+	<string>Кітап дүкені</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -13,6 +15,7 @@ import 'providers/notes_provider.dart';
 import 'providers/settings_provider.dart';
 import 'providers/user_provider.dart';
 import 'screens/lock_screen.dart';
+import 'services/deep_link_service.dart';
 import 'screens/login_screen.dart';
 import 'screens/root_screen.dart';
 import 'services/session_store.dart';
@@ -51,6 +54,10 @@ Future<void> main() async {
     // ашық тұрған экран кенет құлыпталып қалмауы үшін.
     lockOnStart: session != null && settings.biometricLock,
   ));
+
+  // Deep Linking: narxoz://store/product/{id} → кітап беті.
+  // Face ID құлпы тұрса, сілтеме құлып ашылғанша күтеді.
+  unawaited(DeepLinkService.instance.start(locked: session != null && settings.biometricLock));
 }
 
 class BookShopApp extends StatelessWidget {
@@ -98,6 +105,8 @@ class BookShopApp extends StatelessWidget {
         child: Consumer<SettingsProvider>(
           builder: (context, settings, _) => MaterialApp(
             debugShowCheckedModeBanner: false,
+            navigatorKey: DeepLinkService.navigatorKey,
+            scaffoldMessengerKey: DeepLinkService.messengerKey,
             title: 'Қазақ әдебиеті дүкені',
             theme: AppTheme.light,
             darkTheme: AppTheme.dark,

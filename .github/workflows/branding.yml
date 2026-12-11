@@ -1,0 +1,54 @@
+# Қолданба белгішесі мен ашылу экранын (splash) генерациялау.
+#
+# assets/branding/ ішіндегі суреттер немесе pubspec.yaml өзгергенде GitHub өзі:
+#   dart run flutter_launcher_icons        → android/…/mipmap-*, ios/…/AppIcon.appiconset, macos/…
+#   dart run flutter_native_splash:create  → LaunchScreen.storyboard, launch_background.xml, styles.xml
+# іске қосады да, өзгерген нативті файлдарды бөлек коммит етеді.
+name: Branding (icon + splash)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - assets/branding/**
+      - pubspec.yaml
+      - .github/workflows/branding.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write # генерацияланған файлдарды коммит ету үшін
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.47.2
+          cache: true
+
+      - run: flutter pub get
+
+      - name: Қолданба белгішесі
+        run: dart run flutter_launcher_icons
+
+      - name: Ашылу экраны
+        run: dart run flutter_native_splash:create
+
+      - name: Өзгерістерді коммит ету
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add android ios macos
+          # Xcode жобасын (қолтаңба баптаулары) ешқашан өзгертпейміз.
+          git restore --staged ios/Runner.xcodeproj macos/Runner.xcodeproj 2>/dev/null || true
+          if git diff --cached --quiet; then
+            echo "Өзгеріс жоқ"
+          else
+            git commit -m "Generate app icon and splash screen (flutter_launcher_icons, flutter_native_splash)"
+            git push
+          fi

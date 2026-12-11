@@ -29,6 +29,7 @@ dependencies:
   latlong2: ^0.9.1           # LatLng — карта координаттары
   url_launcher: ^6.3.1       # Apple Maps / Google Maps / 2GIS-те ашу
   geocoding: ^3.0.0          # координат → мекенжай (reverse geocoding)
+  app_links: ^6.3.3          # Deep Linking: narxoz://store/product/{id}
 
 dev_dependencies:
   flutter_test:
@@ -36,6 +37,8 @@ dev_dependencies:
   flutter_lints: ^5.0.0
   bloc_test: ^9.1.5
   sqflite_common_ffi: ^2.3.4 # тестте SQLite-ты компьютерде іске қосу үшін
+  flutter_launcher_icons: ^0.14.3 # өз белгішеміз (app icon)
+  flutter_native_splash: ^2.4.4   # ашылу экраны (splash)
 
 flutter:
   uses-material-design: true
@@ -48,3 +51,32 @@ flutter:
     - assets/my_book4.jpeg
     - assets/my_book5.jpeg
 
+# ---------- Қолданба белгішесі ----------
+# Генерациялау: dart run flutter_launcher_icons
+# (GitHub Actions мұны assets/branding өзгергенде өзі жасайды — .github/workflows/branding.yml)
+flutter_launcher_icons:
+  image_path: "assets/branding/app_icon.png"
+  android: "ic_launcher"
+  adaptive_icon_background: "#6D4C41"
+  adaptive_icon_foreground: "assets/branding/app_icon_foreground.png"
+  min_sdk_android: 21
+  ios: true
+  remove_alpha_ios: true
+  macos:
+    generate: true
+    image_path: "assets/branding/app_icon.png"
+
+# ---------- Ашылу экраны (splash) ----------
+# Генерациялау: dart run flutter_native_splash:create
+flutter_native_splash:
+  color: "#F7F5F3"
+  image: assets/branding/splash_logo.png
+  color_dark: "#1B1715"
+  image_dark: assets/branding/splash_logo.png
+  android_12:
+    image: assets/branding/splash_logo_android12.png
+    color: "#F7F5F3"
+    color_dark: "#1B1715"
+  ios: true
+  android: true
+  web: false

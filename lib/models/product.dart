@@ -65,7 +65,12 @@ class Product {
       id: _asInt(json['id']),
       title: _asString(json['title'], fallback: 'Атауы жоқ кітап'),
       author: _asString(json['author'], fallback: 'Автор белгісіз'),
-      price: _asDouble(json['price']),
+      // Негізгі жол: `(json['price'] as num).toDouble()` — API int (3000) де,
+      // double (1490.5) де жіберсе жұмыс істейді. Ал "2600" (String) немесе null
+      // келсе, `as num` құлар еді — сондықтан ондайда қауіпсіз түрлендіргіш.
+      price: json['price'] is num
+          ? (json['price'] as num).toDouble()
+          : _asDouble(json['price']),
       description: _asString(json['description'], fallback: 'Сипаттама жоқ.'),
       category: _asString(json['category'], fallback: 'Басқа'),
       imageUrl: imageUrl,

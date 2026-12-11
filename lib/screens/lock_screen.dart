@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../blocs/auth/auth_cubit.dart';
 import '../services/biometric_service.dart';
+import '../services/deep_link_service.dart';
 import '../utils/app_theme.dart';
 import 'login_screen.dart';
 import 'root_screen.dart';
@@ -68,6 +69,8 @@ class _LockScreenState extends State<LockScreen> {
         Navigator.of(context).pushReplacement(
           MaterialPageRoute(builder: widget.next ?? (_) => const RootScreen()),
         );
+        // Құлып тұрғанда келген сілтеме болса — енді ашамыз.
+        DeepLinkService.instance.unlock();
         return;
       case BiometricFailed():
         _message = 'Расталмады. Қайталап көріңіз.';
