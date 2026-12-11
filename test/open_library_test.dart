@@ -45,7 +45,7 @@ void main() {
 
   group('OpenLibraryWork.fromJson', () {
     test('Толық өрістер', () {
-      final w = OpenLibraryWork.fromJson(auezovDocs['docs']![0] as Map<String, dynamic>);
+      final w = OpenLibraryWork.fromJson((auezovDocs['docs']! as List)[0] as Map<String, dynamic>);
       expect(w.title, 'Abai');
       expect(w.authors, ['Mukhtar Auezov']);
       expect(w.firstPublishYear, 1942);
