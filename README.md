@@ -36,6 +36,7 @@ Narxoz University · Cross-Platform Mobile Development · **Capstone Project**
 
 **☁️ REST API**
 - Каталог кітаптарды өз API-ымыздан жүктейді: [`api/books.json`](api/books.json) (`http.get`, 10 с timeout, 200/404/500 өңдеу)
+- **Open Library REST API** ([openlibrary.org](https://openlibrary.org/dev/docs/api/search)) — нағыз бұлттық API: кітап бетіндегі «Open Library-де» бөлімі `GET /search.json?author=…` арқылы автордың әлемдік каталогтағы шығармаларын (мұқаба, жылы, басылым саны, қазақша басылымы бар ма) көрсетеді; қазақша аты-жөні латынға транслитерацияланады, табылмаса — тегімен қайта іздейді; 3 күй: спиннер → мұқабалар тізімі → қате + «Қайта көру»
 - Type-safe `Product.fromJson`: null-safe fallback, `(json['price'] as num).toDouble()`; int, double, String бағалар
 - 3 күй (`CatalogBloc`): `CatalogLoading` → `CatalogLoaded` (Pull-to-Refresh) → `CatalogError` және «Қайта қосылу»
 - Кітапты басқанда `Hero` анимациясы, фото-карусель (1 / 3 санағыш, анимацияланған нүктелер)

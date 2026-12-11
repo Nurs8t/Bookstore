@@ -8,6 +8,7 @@ import '../utils/app_theme.dart';
 import '../utils/formatters.dart';
 import '../widgets/book_cover.dart';
 import '../widgets/cart_badge_button.dart';
+import '../widgets/open_library_section.dart';
 import '../widgets/round_icon_button.dart';
 import '../widgets/share_link_sheet.dart';
 import '../widgets/tag_chip.dart';
@@ -425,6 +426,9 @@ class _BookInfo extends StatelessWidget {
           style: TextStyle(
               color: Colors.grey.shade600, height: 1.55, fontSize: 14.5),
         ),
+        const SizedBox(height: 24),
+        // Нағыз бұлттық REST API: автордың әлемдік каталогтағы шығармалары.
+        OpenLibrarySection(author: book.author),
         const SizedBox(height: 24),
         OutlinedButton.icon(
           onPressed: () => Navigator.pop(context),
