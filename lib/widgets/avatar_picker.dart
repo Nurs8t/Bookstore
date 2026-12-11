@@ -139,12 +139,12 @@ class _AvatarPickerState extends State<AvatarPicker> {
                 ),
               ),
               if (_busy)
-                Positioned.fill(
+                const Positioned.fill(
                   child: Padding(
-                    padding: const EdgeInsets.all(4),
+                    padding: EdgeInsets.all(4),
                     child: DecoratedBox(
-                      decoration: const BoxDecoration(shape: BoxShape.circle, color: Colors.black38),
-                      child: const Center(child: CircularProgressIndicator(color: Colors.white)),
+                      decoration: BoxDecoration(shape: BoxShape.circle, color: Colors.black38),
+                      child: Center(child: CircularProgressIndicator(color: Colors.white)),
                     ),
                   ),
                 ),
