@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../services/account_store.dart';
+import '../../services/remote_auth.dart';
 import '../../services/session_store.dart';
 
 part 'auth_state.dart';
@@ -24,7 +25,9 @@ class AuthCubit extends Cubit<AuthState> {
     AccountStore? accounts,
     SessionStore? sessions,
     Session? restoredSession,
+    RemoteAuth? remote,
   })  : _accounts = accounts ?? AccountStore(),
+        _remote = remote,
         _sessions = sessions ?? SessionStore(),
         // main() ішінде Keychain/KeyStore-дан оқылған сессия болса — бірден кірген күйде.
         super(restoredSession == null
@@ -33,6 +36,9 @@ class AuthCubit extends Cubit<AuthState> {
 
   final AccountStore _accounts;
   final SessionStore _sessions;
+  final RemoteAuth? _remote;
+
+  bool get usesCloud => _remote != null;
 
   /// Сервер сұранысының симуляциясы (тесттерде қысқартуға болады).
   final Duration delay;
@@ -46,6 +52,25 @@ class AuthCubit extends Cubit<AuthState> {
     emit(const AuthLoading());
     await Future<void>.delayed(delay); // "желі" кідірісі
 
+    final remote = _remote;
+    if (remote != null) {
+      try {
+        final cloudName = await remote.signIn(cleanEmail, password);
+        await _cacheLocally(cleanEmail, password, cloudName);
+        await _saveSession(cleanEmail, cloudName);
+        emit(AuthSuccess(username: cloudName, email: cleanEmail));
+        return;
+      } on RemoteAuthException catch (e) {
+        if (e.kind == RemoteAuthError.tooManyRequests || e.kind == RemoteAuthError.invalidEmail) {
+          emit(AuthError(e.message));
+          return;
+        }
+        debugPrint('Firebase кіру сәтсіз (${e.kind}) — жергілікті аккаунтты тексереміз');
+      } catch (e) {
+        debugPrint('Firebase қолжетімсіз: $e');
+      }
+    }
+
     // Тіркелген аккаунт: құпиясөздің хэшін сақталған хэшпен салыстырамыз
     String? name;
     try {
@@ -55,6 +80,7 @@ class AuthCubit extends Cubit<AuthState> {
     }
 
     if (name != null) {
+      if (remote != null) _syncToCloud(remote, cleanEmail, password, name);
       await _saveSession(cleanEmail, name);
       emit(AuthSuccess(username: name, email: cleanEmail));
       return;
@@ -69,8 +95,14 @@ class AuthCubit extends Cubit<AuthState> {
     } catch (e) {
       debugPrint('Аккаунтты іздеу мүмкін болмады: $e');
     }
+    if (remote != null && !known) {
+      emit(const AuthError(invalidCredentials));
+      return;
+    }
     emit(AuthError(known ? wrongPassword : accountNotFound));
   }
+
+  static const String invalidCredentials = 'Email немесе құпиясөз қате';
 
   static const String wrongPassword = 'Құпиясөз қате';
   static const String accountNotFound =
@@ -83,6 +115,20 @@ class AuthCubit extends Cubit<AuthState> {
     required String fullName,
   }) async {
     final cleanEmail = email.trim().toLowerCase();
+    final remote = _remote;
+    if (remote != null) {
+      try {
+        await remote.register(email: cleanEmail, password: password, fullName: fullName.trim());
+      } on RemoteAuthException catch (e) {
+        if (e.kind != RemoteAuthError.network) {
+          emit(AuthError(e.message));
+          return;
+        }
+        debugPrint('Интернет жоқ — аккаунт әзірге тек осы құрылғыда');
+      } catch (e) {
+        debugPrint('Firebase қолжетімсіз: $e');
+      }
+    }
     await _accounts.register(email: cleanEmail, password: password, fullName: fullName);
     await _saveSession(cleanEmail, fullName.trim());
     emit(AuthSuccess(username: fullName.trim(), email: cleanEmail));
@@ -91,11 +137,30 @@ class AuthCubit extends Cubit<AuthState> {
   /// Шығу: шифрланған қоймадағы токенді өшіреміз.
   Future<void> logout() async {
     try {
+      await _remote?.signOut();
+    } catch (e) {
+      debugPrint('Firebase-тен шығу мүмкін болмады: $e');
+    }
+    try {
       await _sessions.clear();
     } catch (e) {
       debugPrint('Сессияны өшіру мүмкін болмады: $e');
     }
     emit(const AuthInitial());
+  }
+
+  Future<void> _cacheLocally(String email, String password, String name) async {
+    try {
+      await _accounts.register(email: email, password: password, fullName: name);
+    } catch (e) {
+      debugPrint('Аккаунтты құрылғыда сақтау мүмкін болмады: $e');
+    }
+  }
+
+  void _syncToCloud(RemoteAuth remote, String email, String password, String name) {
+    remote
+        .register(email: email, password: password, fullName: name)
+        .catchError((Object e) => debugPrint('Аккаунт бұлтқа көшірілмеді: $e'));
   }
 
   /// Сессия токенін Keychain/KeyStore-ға жазу. Қойма қолжетімсіз болса,

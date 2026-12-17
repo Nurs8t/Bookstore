@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/gestures.dart';
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:provider/provider.dart';
@@ -17,7 +18,10 @@ import 'providers/avatar_provider.dart';
 import 'providers/user_provider.dart';
 import 'screens/lock_screen.dart';
 import 'screens/onboarding_screen.dart';
+import 'firebase_options.dart';
 import 'services/deep_link_service.dart';
+import 'services/firebase_auth_gateway.dart';
+import 'services/remote_auth.dart';
 import 'screens/login_screen.dart';
 import 'screens/root_screen.dart';
 import 'services/session_store.dart';
@@ -47,11 +51,22 @@ Future<void> main() async {
     debugPrint('Сессияны оқу мүмкін болмады: $e');
   }
 
+  // Firebase Auth: бапталған болса — аккаунттар бұлтта; әйтпесе тек осы құрылғыда (Keychain).
+  RemoteAuth? remoteAuth;
+  try {
+    await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform)
+        .timeout(const Duration(seconds: 8));
+    remoteAuth = FirebaseAuthGateway();
+  } catch (e) {
+    debugPrint('Firebase қосылмады, жергілікті режим: $e');
+  }
+
   final settings = SettingsProvider(prefs);
   runApp(BookShopApp(
     settings: settings,
     notes: NotesProvider(prefs),
     session: session,
+    remoteAuth: remoteAuth,
     // Тек іске қосылған сәттегі мән: баптауларда қосқышты басқанда
     // ашық тұрған экран кенет құлыпталып қалмауы үшін.
     lockOnStart: session != null && settings.biometricLock,
@@ -70,6 +85,7 @@ class BookShopApp extends StatelessWidget {
     this.settings,
     this.notes,
     this.session,
+    this.remoteAuth,
     this.lockOnStart = false,
     this.showOnboarding = false,
   });
@@ -81,6 +97,9 @@ class BookShopApp extends StatelessWidget {
 
   /// Шифрланған қоймадан оқылған сессия (null — кірмеген).
   final Session? session;
+
+  /// Firebase Auth (null — Firebase бапталмаған, аккаунттар тек осы құрылғыда).
+  final RemoteAuth? remoteAuth;
 
   /// true — бірінші экран Face ID құлпы (LockScreen).
   final bool lockOnStart;
@@ -94,7 +113,7 @@ class BookShopApp extends StatelessWidget {
     // Provider: қолданушы профилі, баптаулар, жазбалар (shared_preferences).
     return MultiBlocProvider(
       providers: [
-        BlocProvider(create: (_) => AuthCubit(restoredSession: session)),
+        BlocProvider(create: (_) => AuthCubit(restoredSession: session, remote: remoteAuth)),
         // Себет іске қосылғанда SQLite-тан жүктеледі (LoadCartEvent).
         BlocProvider(create: (_) => CartBloc()..add(const LoadCartEvent())),
         // Таңдаулылар мен тапсырыстар — SQLite-тан жүктелетін Cubit-тер.

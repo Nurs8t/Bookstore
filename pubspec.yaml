@@ -30,6 +30,8 @@ dependencies:
   url_launcher: ^6.3.1       # Apple Maps / Google Maps / 2GIS-те ашу
   geocoding: ^3.0.0          # координат → мекенжай (reverse geocoding)
   app_links: ^6.3.3          # Deep Linking: narxoz://store/product/{id}
+  firebase_core: ^4.0.0      # Firebase
+  firebase_auth: ^6.0.0      # Firebase Authentication (email + құпиясөз)
 
 dev_dependencies:
   flutter_test:

@@ -25,6 +25,7 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
 
   UserRole _role = UserRole.student;
   bool _subscribed = true;
+  bool _submitting = false;
   bool _rememberMe = true;
   bool _acceptedTerms = false;
   bool _obscurePassword = true;
@@ -109,19 +110,29 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
     debugPrint('Жазылым  : ${profile.subscribed}');
     debugPrint('Шарттар  : $_acceptedTerms');
 
-    context.read<UserProvider>().register(profile, remember: _rememberMe);
-
-    // Аккаунт: құпиясөздің тек хэші сақталады → кейін осы email-мен кіруге болады.
+    setState(() => _submitting = true);
+    final auth = context.read<AuthCubit>();
     try {
-      await context.read<AuthCubit>().register(
-            email: profile.email,
-            password: _passwordController.text,
-            fullName: profile.fullName,
-          );
+      await auth.register(
+        email: profile.email,
+        password: _passwordController.text,
+        fullName: profile.fullName,
+      );
     } catch (e) {
       debugPrint('Аккаунтты сақтау мүмкін болмады: $e');
     }
     if (!mounted) return;
+    setState(() => _submitting = false);
+
+    final result = auth.state;
+    if (result is AuthError) {
+      ScaffoldMessenger.of(context)
+        ..clearSnackBars()
+        ..showSnackBar(SnackBar(backgroundColor: Colors.red.shade700, content: Text(result.message)));
+      return;
+    }
+
+    context.read<UserProvider>().register(profile, remember: _rememberMe);
 
     await showDialog<void>(
       context: context,
@@ -292,8 +303,14 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
                 ),
                 const SizedBox(height: 20),
                 FilledButton.icon(
-                  onPressed: _submit,
-                  icon: const Icon(Icons.how_to_reg),
+                  onPressed: _submitting ? null : _submit,
+                  icon: _submitting
+                      ? const SizedBox(
+                          width: 18,
+                          height: 18,
+                          child: CircularProgressIndicator(strokeWidth: 2.4, color: Colors.white),
+                        )
+                      : const Icon(Icons.how_to_reg),
                   label: const Text(
                     'Тіркелу',
                     style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
