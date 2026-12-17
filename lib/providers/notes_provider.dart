@@ -5,9 +5,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/note_item.dart';
 
-/// Оқу жазбалары. Бүкіл тізім бір JSON мәтін болып `notes_list` кілтіне жазылады:
-///   `List<NoteItem>` → toJson() → jsonEncode() → setString()
-///   getString() → jsonDecode() → fromJson() → `List<NoteItem>`
 class NotesProvider extends ChangeNotifier {
   static const String notesKey = 'notes_list';
 
@@ -21,14 +18,12 @@ class NotesProvider extends ChangeNotifier {
   List<NoteItem> get notes => List.unmodifiable(_notes);
   int get doneCount => _notes.where((n) => n.isCompleted).length;
 
-  /// CREATE: жаңа жазба тізімнің БАСЫНА қосылады.
   Future<void> add(String title) async {
     if (title.trim().isEmpty) return;
     _notes.insert(0, NoteItem.create(title));
     await _changed();
   }
 
-  /// UPDATE: орындалды / орындалмады.
   Future<void> toggle(String id) async {
     final i = _notes.indexWhere((n) => n.id == id);
     if (i == -1) return;
@@ -36,7 +31,6 @@ class NotesProvider extends ChangeNotifier {
     await _changed();
   }
 
-  /// DELETE: жазбаны өшіру. Қайтаратыны — UNDO үшін өшірілген жазба мен оның орны.
   Future<(NoteItem, int)?> delete(String id) async {
     final i = _notes.indexWhere((n) => n.id == id);
     if (i == -1) return null;
@@ -50,7 +44,6 @@ class NotesProvider extends ChangeNotifier {
     await _changed();
   }
 
-  /// Әр өзгерістен кейін: UI-ды жаңарту және бүкіл тізімді дискке жазу.
   Future<void> _changed() async {
     notifyListeners();
     final json = jsonEncode(_notes.map((n) => n.toJson()).toList());

@@ -2,9 +2,6 @@ import 'package:equatable/equatable.dart';
 
 import 'book.dart';
 
-/// Себеттегі бір позиция: кітап + саны.
-/// Өзгермейтін (immutable): санын өзгерту үшін жаңа объект жасаймыз (copyWith).
-/// Equatable — екі CartItem өрістері бірдей болса, тең саналады (BLoC күйлерін салыстыру үшін).
 class CartItem extends Equatable {
   final Book book;
   final int quantity;

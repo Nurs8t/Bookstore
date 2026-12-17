@@ -8,17 +8,6 @@ import '../../services/session_store.dart';
 
 part 'auth_state.dart';
 
-/// Кіру күйінің машинасы (Cubit):
-///
-///   AuthInitial ──login()──▶ AuthLoading ──┬──▶ AuthSuccess(username, email)
-///                                          └──▶ AuthError(message)
-///   AuthSuccess ──logout()──▶ AuthInitial
-///
-/// Кіруге тек тіркелу формасында жасалған аккаунттармен болады
-/// (AccountStore: құпиясөздің тұзды хэші).
-///
-/// Cubit — оқиғасыз (event) жеңіл BLoC: UI әдісті тікелей шақырады,
-/// Cubit emit() арқылы жаңа күй шығарады.
 class AuthCubit extends Cubit<AuthState> {
   AuthCubit({
     this.delay = const Duration(milliseconds: 1500),
@@ -29,7 +18,6 @@ class AuthCubit extends Cubit<AuthState> {
   })  : _accounts = accounts ?? AccountStore(),
         _remote = remote,
         _sessions = sessions ?? SessionStore(),
-        // main() ішінде Keychain/KeyStore-дан оқылған сессия болса — бірден кірген күйде.
         super(restoredSession == null
             ? const AuthInitial()
             : AuthSuccess(username: restoredSession.username, email: restoredSession.email));
@@ -40,17 +28,13 @@ class AuthCubit extends Cubit<AuthState> {
 
   bool get usesCloud => _remote != null;
 
-  /// Сервер сұранысының симуляциясы (тесттерде қысқартуға болады).
   final Duration delay;
 
   Future<void> login(String email, String password) async {
     final cleanEmail = email.trim().toLowerCase();
 
-    // Бос өрістерді форма өзі тексереді (validator). Мұнда әрқашан
-    // Loading → Success/Error реті: екі бірдей AuthError қатар келсе,
-    // Equatable оларды тең санап, екіншісін шығармас еді (SnackBar көрінбейді).
     emit(const AuthLoading());
-    await Future<void>.delayed(delay); // "желі" кідірісі
+    await Future<void>.delayed(delay);
 
     final remote = _remote;
     if (remote != null) {
@@ -71,7 +55,6 @@ class AuthCubit extends Cubit<AuthState> {
       }
     }
 
-    // Тіркелген аккаунт: құпиясөздің хэшін сақталған хэшпен салыстырамыз
     String? name;
     try {
       name = await _accounts.verify(cleanEmail, password);
@@ -86,9 +69,6 @@ class AuthCubit extends Cubit<AuthState> {
       return;
     }
 
-    // Қай жері қате екенін нақты айтамыз: аккаунт жоқ па, әлде құпиясөз қате ме.
-    // Аккаунттар осы құрылғыда сақталады (сервер жоқ), сондықтан басқа құрылғыда
-    // немесе симуляторда тіркелген аккаунт мұнда табылмайды.
     var known = false;
     try {
       known = await _accounts.exists(cleanEmail);
@@ -108,7 +88,6 @@ class AuthCubit extends Cubit<AuthState> {
   static const String accountNotFound =
       'Бұл email осы құрылғыда тіркелмеген. Алдымен «Тіркелу» арқылы аккаунт жасаңыз.';
 
-  /// Тіркелу: аккаунтты сақтап, бірден кірген күйге өтеміз.
   Future<void> register({
     required String email,
     required String password,
@@ -134,7 +113,6 @@ class AuthCubit extends Cubit<AuthState> {
     emit(AuthSuccess(username: fullName.trim(), email: cleanEmail));
   }
 
-  /// Шығу: шифрланған қоймадағы токенді өшіреміз.
   Future<void> logout() async {
     try {
       await _remote?.signOut();
@@ -163,8 +141,6 @@ class AuthCubit extends Cubit<AuthState> {
         .catchError((Object e) => debugPrint('Аккаунт бұлтқа көшірілмеді: $e'));
   }
 
-  /// Сессия токенін Keychain/KeyStore-ға жазу. Қойма қолжетімсіз болса,
-  /// кіру бәрібір сәтті — тек келесі жолы қайта кіру керек болады.
   Future<void> _saveSession(String email, String username) async {
     try {
       await _sessions.create(email: email, username: username);

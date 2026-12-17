@@ -5,11 +5,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/user_profile.dart';
 
-/// Тіркелген қолданушы. «Мені есте сақта» қосулы болса, профиль
-/// shared_preferences-ке (кілт–мән қоймасы) JSON түрінде жазылады.
-///
-/// Неге SQLite емес? Профиль — бір ғана шағын объект. Кесте, сұраныс керек емес:
-/// бір кілт → бір мән жеткілікті. Тізімдер мен қатынастар үшін — SQLite.
 class UserProvider extends ChangeNotifier {
   static const String _key = 'user_profile';
 
@@ -20,7 +15,6 @@ class UserProvider extends ChangeNotifier {
   bool get isRegistered => _user != null;
   bool get isLoaded => _isLoaded;
 
-  /// Қолданба іске қосылғанда сақталған профильді оқу (main.dart).
   Future<void> load() async {
     try {
       final prefs = await SharedPreferences.getInstance();
@@ -35,7 +29,6 @@ class UserProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// [remember] = true болса, профиль келесі жолы да ашық тұрады.
   Future<void> register(UserProfile profile, {bool remember = true}) async {
     _user = profile;
     notifyListeners();

@@ -7,7 +7,6 @@ import 'package:kazakh_book_shop/models/book.dart';
 import 'package:kazakh_book_shop/models/cart_item.dart';
 import 'package:kazakh_book_shop/services/database_helper.dart';
 
-/// Event-driven CartBloc: оқиғалар → күйлер, және SQLite-та сақталуы.
 void main() {
   sqfliteFfiInit();
   databaseFactory = databaseFactoryFfi;
@@ -96,8 +95,8 @@ void main() {
       ..add(AddProductEvent(abai))
       ..add(AddProductEvent(abai))
       ..add(AddProductEvent(ulpan));
-    await first.stream.take(3).last; // 3 оқиға өңделгенше күтеміз
-    await db.getCartItems(); // фондағы SQLite жазулары аяқталсын
+    await first.stream.take(3).last;
+    await db.getCartItems();
     await first.close();
 
     final reopened = build()..add(const LoadCartEvent());

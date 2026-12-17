@@ -10,7 +10,6 @@ import 'package:kazakh_book_shop/services/book_api_service.dart' show ApiExcepti
 import 'package:kazakh_book_shop/services/open_library_service.dart';
 import 'package:kazakh_book_shop/widgets/open_library_section.dart';
 
-/// Open Library REST API: модель, сервис (MockClient), экрандағы 3 күй.
 void main() {
   http.Response ok(Object body) => http.Response.bytes(
         utf8.encode(jsonEncode(body)),

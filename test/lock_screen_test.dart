@@ -10,7 +10,6 @@ import 'package:kazakh_book_shop/screens/lock_screen.dart';
 import 'package:kazakh_book_shop/services/biometric_service.dart';
 import 'package:kazakh_book_shop/services/session_store.dart';
 
-/// Face ID құлпы: нағыз Face ID-сіз, жалған сервиспен барлық сценарий.
 void main() {
   setUp(() {
     SharedPreferences.setMockInitialValues({});
@@ -39,7 +38,7 @@ void main() {
     await tester.pumpWidget(app(fake));
     await tester.pumpAndSettle();
 
-    expect(fake.calls, 1); // экран ашылғанда өзі сұрады
+    expect(fake.calls, 1);
     expect(find.text('КАТАЛОГ'), findsOneWidget);
     expect(find.byType(LockScreen), findsNothing);
   });

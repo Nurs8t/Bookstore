@@ -1,9 +1,8 @@
-/// GPS нәтижесі: координаттар, дәлдік (метр), биіктік және уақыт.
 class GeoFix {
   final double latitude;
   final double longitude;
-  final double accuracy; // ± метр
-  final double altitude; // метр
+  final double accuracy;
+  final double altitude;
   final DateTime timestamp;
 
   const GeoFix({
@@ -14,33 +13,23 @@ class GeoFix {
     required this.timestamp,
   });
 
-  /// 43.238949, 76.889709 → «43.2389° N, 76.8897° E»
   String get shortLabel => formatCoordinates(latitude, longitude);
 }
 
-/// Екі координатты оқуға ыңғайлы пішінге келтіру (оңтүстік/батыс — S/W).
 String formatCoordinates(double lat, double lng, {int digits = 4}) {
   final ns = lat >= 0 ? 'N' : 'S';
   final ew = lng >= 0 ? 'E' : 'W';
   return '${lat.abs().toStringAsFixed(digits)}° $ns, ${lng.abs().toStringAsFixed(digits)}° $ew';
 }
 
-/// Оқырман күнделігінің бір жазбасы (SQLite `diary_entries` кестесінің бір жолы).
-///
-/// [photoFile] — сурет файлының АТЫ ғана (мысалы `diary_1732700000000.jpg`), толық жол емес:
-/// iOS-та қолданба жаңарғанда немесе қайта орнатылғанда Documents папкасының жолы өзгереді,
-/// сондықтан толық жолды сақтасақ, сурет «жоғалып» кетер еді.
 class DiaryEntry {
   final int? id;
   final String photoFile;
   final String caption;
   final String? bookTitle;
 
-  /// Пайдаланушы геолокацияға рұқсат бермесе — null (жазба координатсыз сақталады).
   final GeoFix? location;
 
-  /// Координаттан анықталған мекенжай («Жандосов көшесі, 55, Алматы»).
-  /// Интернет болмаса немесе анықталмаса — null.
   final String? address;
   final DateTime createdAt;
 
@@ -54,7 +43,6 @@ class DiaryEntry {
     required this.createdAt,
   });
 
-  /// Тізімде көрсетуге: мекенжай болса — сол, әйтпесе координаттар.
   String? get placeLabel => address ?? location?.shortLabel;
 
   DiaryEntry withId(int newId) => DiaryEntry(

@@ -1,4 +1,3 @@
-/// Жеткізу тәсілі.
 enum DeliveryMethod {
   courier('Курьер'),
   pickup('Өзім алып кетемін');
@@ -8,7 +7,6 @@ enum DeliveryMethod {
   final String label;
 }
 
-/// Төлем тәсілі (карта деректері қолданбада енгізілмейді — тек тәсіл таңдалады).
 enum PaymentMethod {
   cardOnDelivery('Картамен (алған кезде)'),
   cash('Қолма-қол');
@@ -18,18 +16,14 @@ enum PaymentMethod {
   final String label;
 }
 
-/// Тапсырыс беру формасынан келетін жеткізу мәліметтері.
 class DeliveryInfo {
-  /// Өзі алып кететін нүкте.
   static const String pickupPoint = 'Алматы, Жандосов к-сі, 55 (Narxoz кітап дүкені)';
 
-  /// Курьер ақысы және тегін жеткізу шегі (теңге).
   static const int courierFee = 1000;
   static const int freeDeliveryFrom = 10000;
 
   final String fullName;
 
-  /// Қалыпқа келтірілген нөмір: `+77011234567`.
   final String phone;
   final DeliveryMethod method;
   final String city;
@@ -47,17 +41,14 @@ class DeliveryInfo {
     this.comment = '',
   });
 
-  /// Жеткізу ақысы: өзі алса — 0; курьер — 1 000 ₸, 10 000 ₸-ден бастап тегін.
   static int feeFor(DeliveryMethod method, int itemsTotal) {
     if (method == DeliveryMethod.pickup) return 0;
     return itemsTotal >= freeDeliveryFrom ? 0 : courierFee;
   }
 
-  /// Экранда көрсетуге: курьер болса — қала мен мекенжай, әйтпесе — дүкен нүктесі.
   String get destination =>
       method == DeliveryMethod.courier ? '$city, $address' : pickupPoint;
 
-  /// `+77011234567` → `+7 (701) 123-45-67`
   String get formattedPhone {
     final d = phone.replaceAll(RegExp(r'\D'), '');
     if (d.length != 11) return phone;

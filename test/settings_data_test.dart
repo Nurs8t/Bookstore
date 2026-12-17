@@ -11,7 +11,6 @@ import 'package:kazakh_book_shop/providers/settings_provider.dart';
 import 'package:kazakh_book_shop/services/database_helper.dart';
 import 'package:kazakh_book_shop/services/delivery_store.dart';
 
-/// Кеңейтілген баптаулар: қаріп өлшемі, сақталған мекенжай, деректерді тазалау.
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   sqfliteFfiInit();

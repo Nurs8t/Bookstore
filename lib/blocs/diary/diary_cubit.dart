@@ -9,23 +9,19 @@ import '../../models/diary_entry.dart';
 import '../../services/database_helper.dart';
 import '../../services/media_service.dart';
 
-/// Күнделік күйі: жазбалар (ең жаңасы бірінші) және суреттер папкасы.
 final class DiaryState extends Equatable {
   final List<DiaryEntry> entries;
 
-  /// Суреттер жатқан папканың толық жолы (null — әлі анықталмады).
   final String? photosDir;
 
   const DiaryState({this.entries = const [], this.photosDir});
 
   int get count => entries.length;
 
-  /// Координаттары бар жазбалар (картада көрсетіледі).
   List<DiaryEntry> get geotagged => entries.where((e) => e.location != null).toList();
 
   int get geotaggedCount => geotagged.length;
 
-  /// Жазба суретінің толық жолы (экранда `Image.file(File(...))`).
   String? photoPathOf(DiaryEntry entry) =>
       photosDir == null ? null : p.join(photosDir!, entry.photoFile);
 
@@ -33,7 +29,6 @@ final class DiaryState extends Equatable {
   List<Object?> get props => [entries, photosDir];
 }
 
-/// Оқырман күнделігі (Cubit): SQLite `diary_entries` кестесі + Documents/diary_photos папкасы.
 class DiaryCubit extends Cubit<DiaryState> {
   DiaryCubit({DatabaseHelper? db, Future<String> Function()? photosDirectory})
       : _db = db ?? DatabaseHelper.instance,
@@ -53,8 +48,6 @@ class DiaryCubit extends Cubit<DiaryState> {
     }
   }
 
-  /// Жаңа жазба: уақытша суретті тұрақты папкаға көшіріп, дерекқорға жазады.
-  /// Қате болса — шақырған экранға жетеді (жазба сақталмады деп көрсету үшін).
   Future<DiaryEntry> add({
     required String tempPhotoPath,
     required String caption,
@@ -77,13 +70,11 @@ class DiaryCubit extends Cubit<DiaryState> {
       emit(DiaryState(entries: List.unmodifiable([saved, ...state.entries]), photosDir: dir));
       return saved;
     } catch (_) {
-      // Дерекқорға жазылмаса — көшірілген сурет «жетім» қалмасын.
       _deleteFile(p.join(dir, fileName));
       rethrow;
     }
   }
 
-  /// Жазбаны және оның суретін өшіру.
   Future<void> delete(DiaryEntry entry) async {
     final id = entry.id;
     if (id == null) return;

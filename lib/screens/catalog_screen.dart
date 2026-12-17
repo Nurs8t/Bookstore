@@ -12,13 +12,9 @@ import '../widgets/empty_state.dart';
 import '../widgets/error_state.dart';
 import 'book_detail_screen.dart';
 
-/// Кітаптар каталогы. Бүкіл логика CatalogBloc-та:
-/// экран тек оқиға жібереді (Fetch, Refresh, Filter, Remove, Restore) және күйді сызады.
 class CatalogScreen extends StatelessWidget {
   const CatalogScreen({super.key, this.bloc});
 
-  /// Тесттер үшін: дайын күйдегі BLoC беруге болады (желіге шықпайды).
-  /// null болса — экран өз BLoC-ын жасап, кітаптарды жүктейді.
   final CatalogBloc? bloc;
 
   @override
@@ -42,7 +38,6 @@ class _CatalogView extends StatefulWidget {
 }
 
 class _CatalogViewState extends State<_CatalogView> {
-  /// Тек UI-ға қатысты жергілікті күй (ephemeral) — setState жеткілікті.
   bool _isGridView = false;
   final TextEditingController _searchController = TextEditingController();
 
@@ -60,9 +55,6 @@ class _CatalogViewState extends State<_CatalogView> {
 
   CatalogBloc get _bloc => context.read<CatalogBloc>();
 
-  // ---------- Оқиғалар ----------
-
-  /// Pull-to-Refresh: BLoC жүктеп біткенше RefreshIndicator дөңгелегі айналады.
   Future<void> _refresh() {
     final completer = Completer<void>();
     _bloc.add(RefreshBooksEvent(completer: completer));
@@ -70,7 +62,7 @@ class _CatalogViewState extends State<_CatalogView> {
   }
 
   void _removeBook(CatalogLoaded state, Book book) {
-    final index = state.books.indexOf(book); // нақты каталогтағы орны (сүзгіге тәуелсіз)
+    final index = state.books.indexOf(book);
     if (index == -1) return;
     _bloc.add(RemoveBookEvent(book.id));
 
@@ -111,10 +103,7 @@ class _CatalogViewState extends State<_CatalogView> {
     );
   }
 
-  /// Hero тегі тізімдегі мұқаба мен деталь экранындағы 1-суретте бірдей.
   String _heroTag(Book book) => 'product_image_${book.id}';
-
-  // ---------- UI ----------
 
   @override
   Widget build(BuildContext context) {
@@ -127,7 +116,6 @@ class _CatalogViewState extends State<_CatalogView> {
             icon: Icon(_isGridView ? Icons.view_list_rounded : Icons.grid_view_rounded),
             onPressed: () => setState(() => _isGridView = !_isGridView),
           ),
-          // Сұрыптау мәзірі: таңдалған тәртіп ✓ белгісімен.
           BlocBuilder<CatalogBloc, CatalogState>(
             buildWhen: (p, c) => (p is CatalogLoaded ? p.sort : null) != (c is CatalogLoaded ? c.sort : null),
             builder: (context, state) {
@@ -165,13 +153,11 @@ class _CatalogViewState extends State<_CatalogView> {
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 1100),
           child: BlocConsumer<CatalogBloc, CatalogState>(
-            // LISTENER: бір реттік хабар (жаңарту сәтсіз болғанда SnackBar).
             listenWhen: (previous, current) =>
                 current is CatalogLoaded &&
                 current.notice != null &&
                 (previous is! CatalogLoaded || previous.noticeId != current.noticeId),
             listener: (context, state) => _showNotice((state as CatalogLoaded).notice!),
-            // BUILDER: күйге қарай экранды сызу.
             builder: (context, state) => Column(
               children: [
                 if (state is CatalogLoaded && state.books.isNotEmpty) _buildSearchField(),
@@ -191,7 +177,6 @@ class _CatalogViewState extends State<_CatalogView> {
     );
   }
 
-  /// «Офлайн режим» белгісі: кітаптар соңғы сақталған кэштен көрсетіліп тұр.
   Widget _buildOfflineBanner(DateTime? time) {
     final subtitle = time == null ? 'Соңғы сақталған кітаптар' : 'Соңғы жаңарту: ${_formatTime(time)}';
 
@@ -243,7 +228,6 @@ class _CatalogViewState extends State<_CatalogView> {
     return '${two(t.day)}.${two(t.month)}, ${two(t.hour)}:${two(t.minute)}';
   }
 
-  /// Іздеу өрісі: әр әріп SearchBooksEvent жібереді, BLoC 300 мс debounce жасайды.
   Widget _buildSearchField() {
     return Padding(
       padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
@@ -296,7 +280,6 @@ class _CatalogViewState extends State<_CatalogView> {
 
   Widget _buildBody(CatalogState state) {
     switch (state) {
-      // 1) Loading
       case CatalogLoading():
         return const Center(
           child: Column(
@@ -309,14 +292,12 @@ class _CatalogViewState extends State<_CatalogView> {
           ),
         );
 
-      // 2) Error with Retry
       case CatalogError(:final message):
         return ErrorState(
           message: message,
           onRetry: () => _bloc.add(const FetchBooksEvent()),
         );
 
-      // 3) Loaded
       case CatalogLoaded():
         if (state.books.isEmpty) {
           return EmptyState(
@@ -410,7 +391,6 @@ class _CatalogViewState extends State<_CatalogView> {
   }
 }
 
-/// Swipe кезінде көрінетін қызыл фон.
 class _DeleteBackground extends StatelessWidget {
   final Alignment alignment;
 

@@ -10,7 +10,6 @@ class Book {
   final String category;
   final List<String> tags;
 
-  /// Карусельге арналған суреттер (API-дан келеді). Бос болса — тек мұқаба.
   final List<String> images;
 
   const Book({
@@ -29,16 +28,10 @@ class Book {
 
   bool get isBestseller => rating >= 4.9;
 
-  /// Карусель үшін суреттер тізімі: API бір мұқаба ғана берсе,
-  /// ол 3 рет қолданылады (2-3 беттер мұқабаны жақыннан көрсетеді).
   List<String> get gallery => images.isNotEmpty ? images : [imagePath, imagePath, imagePath];
 
-  /// Deep Link: narxoz://store/product/{id}
   String get deepLink => 'narxoz://store/product/$id';
 
-  // ---------- SQLite үшін сериализация ----------
-
-  /// Book → Map (дерекқорға JSON мәтін ретінде сақтау үшін).
   Map<String, dynamic> toMap() => {
         'id': id,
         'title': title,
@@ -53,7 +46,6 @@ class Book {
         'images': images,
       };
 
-  /// Map → Book (дерекқордан оқығанда). Сандар `num` арқылы қауіпсіз оқылады.
   factory Book.fromMap(Map<String, dynamic> map) => Book(
         id: map['id'] as String? ?? '',
         title: map['title'] as String? ?? '',

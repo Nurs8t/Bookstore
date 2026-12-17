@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../utils/app_theme.dart';
 
-/// Мұқаба үстіне (Stack) қойылатын ақ дөңгелек батырма.
 class RoundIconButton extends StatelessWidget {
   final IconData icon;
   final Color color;

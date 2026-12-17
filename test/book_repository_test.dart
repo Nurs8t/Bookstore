@@ -9,8 +9,6 @@ import 'package:kazakh_book_shop/repositories/book_repository.dart';
 import 'package:kazakh_book_shop/services/book_api_service.dart';
 import 'package:kazakh_book_shop/services/database_helper.dart';
 
-/// Офлайн кэш: интернет бар → API + кэшке жазу; интернет жоқ → кэштен оқу.
-/// Желіні MockClient арқылы "өшіріп-қосамыз".
 void main() {
   sqfliteFfiInit();
   databaseFactory = databaseFactoryFfi;
@@ -22,7 +20,6 @@ void main() {
     {'id': 2, 'title': 'Абай жолы (1-том)', 'price': 3500.0, 'rating': {'rate': 5, 'count': 3210}},
   ]);
 
-  /// Интернет бар: сервер 200 және JSON қайтарады.
   BookRepository online() => BookRepository(
         db: db,
         api: BookApiService(
@@ -34,7 +31,6 @@ void main() {
         ),
       );
 
-  /// Интернет жоқ (ұшақ режимі): байланыс қатесі.
   BookRepository offline() => BookRepository(
         db: db,
         api: BookApiService(
@@ -54,7 +50,7 @@ void main() {
   });
 
   test('Офлайн, кэш бар: кітаптар кэштен көрсетіледі', () async {
-    await online().getBooks(); // алдымен интернетпен бір рет жүктелді
+    await online().getBooks();
 
     final result = await offline().getBooks();
     expect(result.fromCache, isTrue);

@@ -8,7 +8,6 @@ import '../utils/app_theme.dart';
 import '../utils/formatters.dart';
 import '../widgets/empty_state.dart';
 
-/// Тапсырыстар тарихы: SQLite-та сақталған барлық тапсырыстар, ең жаңасы жоғарыда.
 class OrdersScreen extends StatelessWidget {
   const OrdersScreen({super.key});
 
@@ -72,7 +71,6 @@ class _Summary extends StatelessWidget {
               ],
             ),
           ),
-          // Flexible болмаса FittedBox шексіз ен алып, кішіреймейді.
           Flexible(
             child: FittedBox(
               fit: BoxFit.scaleDown,
@@ -171,7 +169,6 @@ class _OrderCard extends StatelessWidget {
   }
 }
 
-/// Тапсырыс формасында енгізілген мәліметтер.
 class _DeliveryDetails extends StatelessWidget {
   final DeliveryInfo delivery;
   final int fee;

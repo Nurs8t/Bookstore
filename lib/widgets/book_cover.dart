@@ -1,9 +1,5 @@
 import 'package:flutter/material.dart';
 
-/// Кітап мұқабасы.
-/// `imagePath` http(s) сілтемесі болса — желіден (Image.network),
-/// әйтпесе assets-тен (Image.asset) жүктеледі.
-/// Сурет жоқ немесе жүктелмесе — әдемі placeholder көрсетеді.
 class BookCover extends StatelessWidget {
   final String imagePath;
   final double? width;

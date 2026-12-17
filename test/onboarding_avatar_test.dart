@@ -8,7 +8,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:kazakh_book_shop/providers/avatar_provider.dart';
 import 'package:kazakh_book_shop/screens/onboarding_screen.dart';
 
-/// Таныстыру экрандары және профиль суреті (аватар).
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
 

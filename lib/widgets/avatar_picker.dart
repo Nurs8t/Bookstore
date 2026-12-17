@@ -8,18 +8,12 @@ import '../providers/avatar_provider.dart';
 import '../services/media_service.dart';
 import '../utils/app_theme.dart';
 
-/// Профиль суреті + 📷 батырмасы. Басқанда төменгі парақ:
-/// «Камерамен түсіру» / «Галереядан таңдау» / «Суретті өшіру».
-///
-/// Камера рұқсаты, «қайта сұрамау», камерасыз құрылғы — бәрі MediaService-те
-/// (Оқырман күнделігімен бірдей логика).
 class AvatarPicker extends StatefulWidget {
   const AvatarPicker({super.key, required this.initials, this.radius = 54, this.media});
 
   final String initials;
   final double radius;
 
-  /// Тесттерде ауыстыру үшін.
   final MediaService? media;
 
   @override
@@ -120,7 +114,6 @@ class _AvatarPickerState extends State<AvatarPicker> {
           child: Stack(
             clipBehavior: Clip.none,
             children: [
-              // Карамель жиек
               Container(
                 padding: const EdgeInsets.all(4),
                 decoration: BoxDecoration(
@@ -148,7 +141,6 @@ class _AvatarPickerState extends State<AvatarPicker> {
                     ),
                   ),
                 ),
-              // 📷 батырмасы — оң жақ төменде
               Positioned(
                 right: 0,
                 bottom: 2,

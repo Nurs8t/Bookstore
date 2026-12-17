@@ -2,7 +2,6 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-/// Нүктені ашуға болатын карта қолданбалары.
 enum MapsApp {
   apple('Apple Maps', Icons.map_outlined),
   google('Google Maps', Icons.public),
@@ -14,10 +13,6 @@ enum MapsApp {
   final IconData icon;
 }
 
-/// Координатты сыртқы карта қолданбасында ашу.
-///
-/// Барлығы https сілтемелері (universal links): қолданба орнатылған болса — сол ашылады,
-/// әйтпесе браузерде ашылады. Сондықтан арнайы кілт (API key) керек емес.
 class MapsLauncher {
   MapsLauncher._();
 
@@ -32,12 +27,10 @@ class MapsLauncher {
       case MapsApp.google:
         return Uri.https('www.google.com', '/maps/search/', {'api': '1', 'query': ll});
       case MapsApp.twoGis:
-        // 2GIS: алдымен бойлық (longitude), сосын ендік (latitude).
         return Uri.parse('https://2gis.kz/geo/$lng,$lat');
     }
   }
 
-  /// iOS / macOS-та Apple Maps бірінші, басқа платформаларда Google Maps бірінші.
   static List<MapsApp> get ordered {
     final apple = defaultTargetPlatform == TargetPlatform.iOS ||
         defaultTargetPlatform == TargetPlatform.macOS;
@@ -59,7 +52,6 @@ class MapsLauncher {
   }
 }
 
-/// Төменгі парақ: «Қайсы қолданбада ашу керек?»
 Future<void> showOpenInMapsSheet(
   BuildContext context, {
   required double latitude,

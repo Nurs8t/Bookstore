@@ -3,16 +3,13 @@ import 'dart:convert';
 import 'cart_item.dart';
 import 'delivery_info.dart';
 
-/// Рәсімделген тапсырыс (SQLite `orders` кестесінің бір жолы).
 class OrderRecord {
-  final int? id; // дерекқор өзі береді (AUTOINCREMENT)
+  final int? id;
   final DateTime createdAt;
-  final int total; // теңге, жеткізу ақысымен бірге
+  final int total;
   final int itemCount;
   final List<OrderLine> lines;
 
-  /// Тапсырыс формасынан: аты, телефон, мекенжай, төлем тәсілі.
-  /// Ескі (v1) тапсырыстарда null.
   final DeliveryInfo? delivery;
   final int deliveryFee;
 
@@ -26,10 +23,8 @@ class OrderRecord {
     this.deliveryFee = 0,
   });
 
-  /// Кітаптардың өз сомасы (жеткізусіз).
   int get itemsTotal => total - deliveryFee;
 
-  /// Дерекқор берген id-мен көшірмесі.
   OrderRecord withId(int newId) => OrderRecord(
         id: newId,
         createdAt: createdAt,
@@ -40,8 +35,6 @@ class OrderRecord {
         deliveryFee: deliveryFee,
       );
 
-  /// Себеттегі позициялардан жаңа тапсырыс жасау.
-  /// [delivery] берілсе — жеткізу ақысы сомаға қосылады.
   factory OrderRecord.fromCart(List<CartItem> items, {DeliveryInfo? delivery}) {
     final itemsTotal = items.fold(0, (sum, i) => sum + i.subtotal);
     final fee = delivery == null ? 0 : DeliveryInfo.feeFor(delivery.method, itemsTotal);
@@ -62,7 +55,6 @@ class OrderRecord {
       );
   }
 
-  /// Dart объектісі → кестедегі жол.
   Map<String, Object?> toRow() => {
         if (id != null) 'id': id,
         'created_at': createdAt.millisecondsSinceEpoch,
@@ -73,7 +65,6 @@ class OrderRecord {
         'delivery_fee': deliveryFee,
       };
 
-  /// Кестедегі жол → Dart объектісі.
   factory OrderRecord.fromRow(Map<String, Object?> row) {
     final decoded = jsonDecode(row['items_json'] as String? ?? '[]');
     final deliveryRaw = row['delivery_json'] as String?;
@@ -93,7 +84,6 @@ class OrderRecord {
   }
 }
 
-/// Тапсырыстағы бір кітап.
 class OrderLine {
   final String bookId;
   final String title;

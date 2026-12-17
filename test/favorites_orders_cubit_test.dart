@@ -8,8 +8,6 @@ import 'package:kazakh_book_shop/models/book.dart';
 import 'package:kazakh_book_shop/models/cart_item.dart';
 import 'package:kazakh_book_shop/services/database_helper.dart';
 
-/// FavoritesCubit және OrdersCubit: күйлер және SQLite-та сақталуы.
-/// "Қайта ашу" = жаңа Cubit жасап, load() шақыру.
 void main() {
   sqfliteFfiInit();
   databaseFactory = databaseFactoryFfi;

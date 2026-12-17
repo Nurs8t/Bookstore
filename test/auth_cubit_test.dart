@@ -7,12 +7,11 @@ import 'package:kazakh_book_shop/blocs/auth/auth_cubit.dart';
 import 'package:kazakh_book_shop/services/account_store.dart';
 import 'package:kazakh_book_shop/services/session_store.dart';
 
-/// AuthCubit күйлер машинасы: Initial → Loading → Success / Error.
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   setUp(() {
-    SharedPreferences.setMockInitialValues({}); // әр тест таза қоймадан
-    FlutterSecureStorage.setMockInitialValues({}); // Keychain/KeyStore орнына
+    SharedPreferences.setMockInitialValues({});
+    FlutterSecureStorage.setMockInitialValues({});
   });
 
   AuthCubit build() => AuthCubit(delay: Duration.zero);
@@ -21,7 +20,6 @@ void main() {
     expect(build().state, const AuthInitial());
   });
 
-  /// Тест алдында аккаунт тіркеп қоямыз (демо аккаунт жоқ).
   Future<void> seedAccount() => AccountStore().register(
         email: 'student@narxoz.kz',
         password: '123456',
@@ -152,8 +150,8 @@ void main() {
       expect(await store.verify('old@narxoz.kz', 'pass123'), 'Ескі');
 
       final prefs = await SharedPreferences.getInstance();
-      expect(prefs.getString(AccountStore.legacyPrefsKey), isNull); // ескісі тазаланды
-      expect(await store.exists('old@narxoz.kz'), isTrue); // енді Keychain-нен
+      expect(prefs.getString(AccountStore.legacyPrefsKey), isNull);
+      expect(await store.exists('old@narxoz.kz'), isTrue);
     });
 
     test('Бірдей құпиясөз — тұз арқасында әртүрлі хэш', () {

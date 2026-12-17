@@ -2,9 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../utils/app_theme.dart';
 
-/// Офлайн / қате күйі. "Қайта қосылу" батырмасы сұранысты
-/// қолданбаны қайта іске қоспай-ақ қайталайды.
-/// Әрқашан scroll-ды, сондықтан RefreshIndicator ішінде де жұмыс істейді.
 class ErrorState extends StatelessWidget {
   final String message;
   final VoidCallback onRetry;

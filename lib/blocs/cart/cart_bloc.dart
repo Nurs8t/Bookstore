@@ -9,11 +9,6 @@ import '../../services/database_helper.dart';
 part 'cart_event.dart';
 part 'cart_state.dart';
 
-/// Оқиғаға негізделген себет (Event-driven BLoC):
-///
-///   UI ──add(AddProductEvent)──▶ CartBloc ──`on<AddProductEvent>`──▶ emit(CartState)
-///                                     └──▶ SQLite (cart_items)
-///   `BlocBuilder<CartBloc, CartState>` ◀── жаңа күй ── барлық экрандар бірден жаңарады
 class CartBloc extends Bloc<CartEvent, CartState> {
   CartBloc({DatabaseHelper? db})
       : _db = db ?? DatabaseHelper.instance,
@@ -30,7 +25,6 @@ class CartBloc extends Bloc<CartEvent, CartState> {
   Future<void> _onLoad(LoadCartEvent event, Emitter<CartState> emit) async {
     try {
       final saved = await _db.getCartItems();
-      // Жүктеу кезінде қолданушы бірдеңе қосып үлгерсе — оны жоғалтпаймыз.
       final merged = [
         ...state.items,
         ...saved.where((s) => !state.items.any((i) => i.book.id == s.book.id)),
@@ -53,7 +47,7 @@ class CartBloc extends Bloc<CartEvent, CartState> {
       updated = items[index].copyWith(quantity: items[index].quantity + 1);
       items[index] = updated;
     }
-    emit(CartState.fromItems(items)); // UI бірден жаңарады
+    emit(CartState.fromItems(items));
     await _save(() => _db.upsertCartItem(book, updated.quantity));
   }
 
@@ -82,7 +76,6 @@ class CartBloc extends Bloc<CartEvent, CartState> {
     await _save(_db.clearCart);
   }
 
-  /// Дерекқор қатесі себетті бұзбайды — күй жадта жұмыс істей береді.
   Future<void> _save(Future<void> Function() action) async {
     try {
       await action();

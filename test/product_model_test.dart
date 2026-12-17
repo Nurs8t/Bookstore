@@ -33,8 +33,8 @@ void main() {
     test('int бағаны double-ға қатесіз айналдырады', () {
       final product = Product.fromJson({
         'id': 2,
-        'price': 22, // int!
-        'rating': {'rate': 4, 'count': 10}, // int!
+        'price': 22,
+        'rating': {'rate': 4, 'count': 10},
       });
 
       expect(product.price, 22.0);
@@ -64,7 +64,7 @@ void main() {
     }).toBook();
 
     expect(book.id, '4');
-    expect(book.price, 1491); // теңге, бүтін санға дөңгелектенеді
+    expect(book.price, 1491);
     expect(book.reviewsCount, 1450);
     expect(book.tags, ['Классика', 'Повесть']);
     expect(book.gallery.length, 3);

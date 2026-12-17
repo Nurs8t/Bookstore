@@ -6,13 +6,6 @@ import 'package:http/http.dart' as http;
 import '../models/open_library_work.dart';
 import 'book_api_service.dart' show ApiException;
 
-/// Open Library — нағыз бұлттық REST API (Internet Archive, тегін, кілтсіз).
-///
-///   GET https://openlibrary.org/search.json?q=Mukhtar+Auezov&fields=...&limit=8
-///   → 200 { "numFound": 31, "docs": [ { "title": ..., "author_name": [...], ... } ] }
-///
-/// Біздің каталогтағы авторды әлемдік каталогтан іздейміз: кітап бетінде
-/// «Open Library-де» бөлімі сол автордың басқа шығармаларын көрсетеді.
 class OpenLibraryService {
   OpenLibraryService({http.Client? client}) : _client = client ?? http.Client();
 
@@ -22,8 +15,6 @@ class OpenLibraryService {
   static const Duration _timeout = Duration(seconds: 12);
   static const String _fields = 'key,title,author_name,first_publish_year,edition_count,language,cover_i';
 
-  /// Автордың шығармалары. Open Library-де аттар латынша, сондықтан алдымен
-  /// толық аты-жөнін транслитерациялап іздейміз, табылмаса — тек тегін.
   Future<OpenLibraryResult> searchAuthor(String author, {int limit = 8}) async {
     final full = transliterateKazakh(author).trim();
     final first = await _search(full, limit);
@@ -39,14 +30,13 @@ class OpenLibraryService {
       'author': query,
       'fields': _fields,
       'limit': '$limit',
-      'sort': 'editions', // ең көп басылғандары бірінші
+      'sort': 'editions',
     });
 
     final http.Response response;
     try {
       response = await _client.get(uri, headers: {
         'Accept': 'application/json',
-        // Open Library өтініші: сұраныста қолданба атауы болсын.
         'User-Agent': 'KazakhBookShop/1.0 (Narxoz University student project)',
       }).timeout(_timeout);
     } on TimeoutException {
@@ -81,8 +71,6 @@ class OpenLibraryService {
   void dispose() => _client.close();
 }
 
-/// Қазақ кирилицасы → латын (Open Library-дегі жазылуға жақын):
-///   «Мұхтар Әуезов» → «Mukhtar Auezov», «Ілияс Есенберлин» → «Ilias Esenberlin».
 String transliterateKazakh(String text) {
   const map = {
     'а': 'a', 'ә': 'a', 'б': 'b', 'в': 'v', 'г': 'g', 'ғ': 'g', 'д': 'd', 'е': 'e', 'ё': 'e',
@@ -97,7 +85,6 @@ String transliterateKazakh(String text) {
     final ch = String.fromCharCode(rune);
     final lower = ch.toLowerCase();
     var latin = map[lower];
-    // «ия», «ію» → «ia», «iu» (Ілияс → Ilias, iia емес)
     if (latin != null && (lower == 'я' || lower == 'ю') && 'иіий'.contains(previous)) {
       latin = latin.substring(1);
     }
@@ -105,7 +92,7 @@ String transliterateKazakh(String text) {
     if (latin == null) {
       out.write(ch);
     } else if (ch != lower && latin.isNotEmpty) {
-      out.write(latin[0].toUpperCase() + latin.substring(1)); // бас әріп сақталады
+      out.write(latin[0].toUpperCase() + latin.substring(1));
     } else {
       out.write(latin);
     }

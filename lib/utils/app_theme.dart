@@ -1,27 +1,20 @@
 import 'package:flutter/material.dart';
 
-/// Қолданбаның түстері мен тақырыптары (жарық және қараңғы) бір жерде.
-///
-/// Стиль: «Reading Community» — жылы карамель түсі, ақ фон, дөңгелектенген
-/// карточкалар, капсула (pill) пішінді батырмалар, сұр толтырылған өрістер.
 class AppTheme {
   AppTheme._();
 
-  /// Негізгі карамель түсі: батырмалар, белгілер, бағалар.
-  /// (#A8641E — ақ мәтінмен контрасты 4.5:1-ге жақын, оқуға жеңіл.)
   static const Color primary = Color(0xFFA8641E);
-  static const Color primaryLight = Color(0xFFF6E7D6); // жұмсақ фон, чиптер
-  static const Color brand = Color(0xFFB8732B); // таныстыру экрандарының фоны
+  static const Color primaryLight = Color(0xFFF6E7D6);
+  static const Color brand = Color(0xFFB8732B);
   static const Color background = Color(0xFFFFFCF8);
   static const Color textDark = Color(0xFF2A211C);
-  static const Color gold = Color(0xFFE0A23A); // рейтинг жұлдыздары, бестселлер
+  static const Color gold = Color(0xFFE0A23A);
   static const Color fieldFill = Color(0xFFF4EFEA);
 
-  // Қараңғы тақырып түстері
   static const Color darkBackground = Color(0xFF18130F);
   static const Color darkSurface = Color(0xFF241C16);
   static const Color darkText = Color(0xFFF3ECE5);
-  static const Color darkAccent = Color(0xFFE3A762); // ашық карамель — қараңғы фонда оқылады
+  static const Color darkAccent = Color(0xFFE3A762);
 
   static ThemeData get light {
     final scheme = ColorScheme.fromSeed(
@@ -31,7 +24,7 @@ class AppTheme {
       primaryContainer: primaryLight,
       secondaryContainer: primaryLight,
       onSurface: textDark,
-      surfaceContainerLowest: Colors.white, // карточкалар
+      surfaceContainerLowest: Colors.white,
     );
     return _build(scheme, background, fieldFill);
   }
@@ -44,7 +37,7 @@ class AppTheme {
       onPrimary: textDark,
       surface: darkBackground,
       onSurface: darkText,
-      surfaceContainerLowest: darkSurface, // карточкалар
+      surfaceContainerLowest: darkSurface,
     );
     return _build(scheme, darkBackground, darkSurface);
   }
@@ -71,7 +64,6 @@ class AppTheme {
           fontWeight: FontWeight.w700,
         ),
       ),
-      // Батырмалар — капсула пішінді, карамель түсті
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
           shape: pill,
@@ -100,7 +92,6 @@ class AppTheme {
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(foregroundColor: scheme.primary),
       ),
-      // Өрістер — жиексіз, сұр толтырылған, дөңгелектенген
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: fill,
@@ -162,11 +153,8 @@ class AppTheme {
   }
 }
 
-/// Тақырыпқа тәуелді түстер: жарық тақырыпта — карамель/ақ, қараңғыда — ашық карамель/күңгірт.
 extension AppColors on BuildContext {
-  /// Карточкалар мен панельдердің фоны.
   Color get surfaceCard => Theme.of(this).colorScheme.surfaceContainerLowest;
 
-  /// Баға, белгішелер сияқты акцент түсі.
   Color get accent => Theme.of(this).colorScheme.primary;
 }

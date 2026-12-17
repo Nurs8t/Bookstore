@@ -15,12 +15,9 @@ import '../widgets/tag_chip.dart';
 import 'cart_screen.dart';
 import 'diary_screen.dart';
 
-/// Кітап мәліметтері (Master-Detail): толық Book объектісі конструктор арқылы беріледі.
-/// Hero анимациясы, фото-карусель, бөлісу (Deep Link) және sticky «Себетке қосу».
 class BookDetailScreen extends StatelessWidget {
   final Book book;
 
-  /// Каталогтан ашылғанда беріледі: мұқаба тізімнен "ұшып" келеді.
   final String? heroTag;
 
   const BookDetailScreen({super.key, required this.book, this.heroTag});
@@ -102,8 +99,6 @@ class BookDetailScreen extends StatelessWidget {
   }
 }
 
-/// Мұқаба аймағы: фото-карусель (PageView.builder) + бет санағышы (1 / 3)
-/// + анимацияланған нүктелер + «Бестселлер» баннері + бетбелгі.
 class _CoverHeader extends StatefulWidget {
   final Book book;
   final double height;
@@ -125,7 +120,6 @@ class _CoverHeaderState extends State<_CoverHeader> {
     super.dispose();
   }
 
-  /// Бір беттегі мұқаба. API бір ғана сурет берсе, 2-3 беттер оны жақыннан көрсетеді.
   Widget _buildPage(List<String> images, bool sameImage, int index) {
     final coverHeight = widget.height * 0.72;
     final coverWidth = coverHeight * 0.66;
@@ -163,7 +157,6 @@ class _CoverHeaderState extends State<_CoverHeader> {
       child: content,
     );
 
-    // Тек 1-бет Hero: каталогтағы мұқаба осы жерге "ұшып" келеді.
     final page = index == 0 && widget.heroTag != null
         ? Hero(tag: widget.heroTag!, child: framed)
         : framed;
@@ -197,7 +190,6 @@ class _CoverHeaderState extends State<_CoverHeader> {
               ),
             ),
           ),
-          // Фото-карусель
           Positioned.fill(
             child: PageView.builder(
               controller: _controller,
@@ -256,7 +248,6 @@ class _CoverHeaderState extends State<_CoverHeader> {
               },
             ),
           ),
-          // Бет санағышы: 1 / 3
           Positioned(
             right: 16,
             bottom: 14,
@@ -276,7 +267,6 @@ class _CoverHeaderState extends State<_CoverHeader> {
               ),
             ),
           ),
-          // Анимацияланған нүктелер: белсенді нүкте ұзарады
           Positioned(
             left: 0,
             right: 0,
@@ -335,7 +325,6 @@ class _BookInfo extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 12),
-            // Үлкен баға тар экранда атауды ығыстырмай, кішірейеді.
             Flexible(
               child: FittedBox(
                 fit: BoxFit.scaleDown,
@@ -427,7 +416,6 @@ class _BookInfo extends StatelessWidget {
               color: Colors.grey.shade600, height: 1.55, fontSize: 14.5),
         ),
         const SizedBox(height: 24),
-        // Нағыз бұлттық REST API: автордың әлемдік каталогтағы шығармалары.
         OpenLibrarySection(author: book.author),
         const SizedBox(height: 24),
         OutlinedButton.icon(
@@ -512,7 +500,6 @@ class _BottomActionBar extends StatelessWidget {
                 flex: 2,
                 child: FilledButton.icon(
                   onPressed: () {
-                    // Оқиға жібереміз; күйді BLoC өзі өзгертеді.
                     final added = !inCart;
                     context.read<CartBloc>().add(
                         added ? AddProductEvent(book) : RemoveProductEvent(book.id));

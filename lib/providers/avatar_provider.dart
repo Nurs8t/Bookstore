@@ -6,11 +6,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../services/media_service.dart';
 
-/// Профиль суреті (аватар): камерамен түсірілген немесе галереядан таңдалған.
-///
-///   image_picker (уақытша файл) ──persist──▶ Documents/diary_photos/avatar_….jpg
-///   SharedPreferences['avatar_file'] = файл АТЫ (толық жол емес — iOS-та
-///   қолданба жаңарғанда Documents жолы өзгереді)
 class AvatarProvider extends ChangeNotifier {
   AvatarProvider({Future<String> Function()? photosDirectory})
       : _photosDirectory = photosDirectory ?? MediaService.photosDirectory;
@@ -18,9 +13,8 @@ class AvatarProvider extends ChangeNotifier {
   static const String prefsKey = 'avatar_file';
 
   final Future<String> Function() _photosDirectory;
-  String? _path; // толық жол, экранда FileImage үшін
+  String? _path;
 
-  /// Аватар файлының толық жолы (жоқ болса — null).
   String? get path => _path;
   bool get hasAvatar => _path != null;
 
@@ -34,20 +28,19 @@ class AvatarProvider extends ChangeNotifier {
         _path = full;
         notifyListeners();
       } else {
-        await prefs.remove(prefsKey); // файл өшіп қалса — сілтемені де тазалаймыз
+        await prefs.remove(prefsKey);
       }
     } catch (e) {
       debugPrint('Аватарды оқу мүмкін болмады: $e');
     }
   }
 
-  /// Жаңа аватар: уақытша суретті тұрақты папкаға көшіріп, ескісін өшіреді.
   Future<void> setFromPicked(String tempPath) async {
     final dir = await _photosDirectory();
     final name = await MediaService.persist(tempPath, dir, prefix: 'avatar');
     final old = _path;
     _path = p.join(dir, name);
-    notifyListeners(); // профиль мен басқа экрандар бірден жаңарады
+    notifyListeners();
 
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(prefsKey, name);

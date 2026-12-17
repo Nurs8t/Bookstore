@@ -12,13 +12,6 @@ import '../../services/book_api_service.dart';
 part 'catalog_event.dart';
 part 'catalog_state.dart';
 
-/// Каталог BLoC (Clean Architecture үшбұрышы):
-///
-///   UI ──Event──▶ CatalogBloc ──getBooks()──▶ BookRepository ──▶ API / SQLite кэш
-///    ▲                 │
-///    └────State────────┘   CatalogLoading / CatalogLoaded / CatalogError
-///
-/// Экранда бизнес-логика жоқ: ол тек оқиға жібереді және күйді сызады.
 class CatalogBloc extends Bloc<CatalogEvent, CatalogState> {
   CatalogBloc({
     BookRepository? repository,
@@ -28,7 +21,6 @@ class CatalogBloc extends Bloc<CatalogEvent, CatalogState> {
     on<FetchBooksEvent>(_onFetch);
     on<RefreshBooksEvent>(_onRefresh);
     on<FilterCategoryEvent>(_onFilter);
-    // Debounce: әр әріпке емес, теріп болғаннан кейін бір рет іздейміз.
     on<SearchBooksEvent>(_onSearch, transformer: debounce(searchDebounce));
     on<SortBooksEvent>(_onSort);
     on<RemoveBookEvent>(_onRemove);
@@ -37,10 +29,8 @@ class CatalogBloc extends Bloc<CatalogEvent, CatalogState> {
 
   final BookRepository _repository;
 
-  /// Іздеу кідірісі (тесттерде қысқартуға болады).
   final Duration searchDebounce;
 
-  /// Алғашқы жүктеу / «Қайта қосылу»: Loading → Loaded / Error.
   Future<void> _onFetch(FetchBooksEvent event, Emitter<CatalogState> emit) async {
     emit(const CatalogLoading());
     try {
@@ -51,11 +41,10 @@ class CatalogBloc extends Bloc<CatalogEvent, CatalogState> {
         cachedAt: result.cachedAt,
       ));
     } on ApiException catch (e) {
-      emit(CatalogError(e.message)); // интернет жоқ және кэш бос
+      emit(CatalogError(e.message));
     }
   }
 
-  /// Pull-to-Refresh: спиннерсіз; сәтсіз болса — тізім қалады, SnackBar хабары шығады.
   Future<void> _onRefresh(RefreshBooksEvent event, Emitter<CatalogState> emit) async {
     final current = state;
     try {
@@ -122,8 +111,6 @@ class CatalogBloc extends Bloc<CatalogEvent, CatalogState> {
   }
 }
 
-/// Debounce трансформері: соңғы оқиғадан кейін [duration] ішінде жаңасы келмесе ғана
-/// өңдейді. Пайдаланушы «Абай» деп терсе — 4 іздеу емес, 1 іздеу.
 EventTransformer<E> debounce<E>(Duration duration) {
   return (events, mapper) => events.transform(_DebounceTransformer<E>(duration)).asyncExpand(mapper);
 }

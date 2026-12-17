@@ -1,6 +1,5 @@
 part of 'catalog_bloc.dart';
 
-/// Сұрыптау тәртібі.
 enum BookSort {
   popular('Танымал (әдепкі)', Icons.auto_awesome),
   priceAsc('Арзаннан қымбатқа', Icons.arrow_upward),
@@ -14,7 +13,6 @@ enum BookSort {
   final IconData icon;
 }
 
-/// Каталогтың 3 күйі: Loading → Loaded / Error.
 sealed class CatalogState extends Equatable {
   const CatalogState();
 
@@ -22,12 +20,10 @@ sealed class CatalogState extends Equatable {
   List<Object?> get props => [];
 }
 
-/// 1) Жүктелу: ортада спиннер.
 final class CatalogLoading extends CatalogState {
   const CatalogLoading();
 }
 
-/// 3) Қате: интернет жоқ ЖӘНЕ кэш бос → «Қайта қосылу».
 final class CatalogError extends CatalogState {
   final String message;
 
@@ -37,23 +33,18 @@ final class CatalogError extends CatalogState {
   List<Object?> get props => [message];
 }
 
-/// 2) Кітаптар жүктелді (серверден немесе офлайн кэштен).
 final class CatalogLoaded extends CatalogState {
   static const String allCategories = 'Барлығы';
 
   final List<Book> books;
   final String selectedCategory;
 
-  /// Іздеу мәтіні және сұрыптау тәртібі.
   final String query;
   final BookSort sort;
 
-  /// true — кітаптар SQLite кэшінен (офлайн режим).
   final bool isOffline;
   final DateTime? cachedAt;
 
-  /// Бір реттік хабар (SnackBar) және оның нөмірі.
-  /// Нөмір өзгергенде ғана BlocListener хабарды көрсетеді.
   final String? notice;
   final int noticeId;
 
@@ -68,10 +59,8 @@ final class CatalogLoaded extends CatalogState {
     this.noticeId = 0,
   });
 
-  /// Сүзгі тізімі: 'Барлығы' + кітаптардағы бар санаттар.
   List<String> get categories => [allCategories, ...books.map((b) => b.category).toSet()];
 
-  /// Экранда көрінетін кітаптар: санат → іздеу → сұрыптау.
   List<Book> get visibleBooks {
     final q = query.trim().toLowerCase();
     final result = books.where((b) {
@@ -84,7 +73,7 @@ final class CatalogLoaded extends CatalogState {
 
     switch (sort) {
       case BookSort.popular:
-        break; // API-дағы реті
+        break;
       case BookSort.priceAsc:
         result.sort((a, b) => a.price.compareTo(b.price));
       case BookSort.priceDesc:
@@ -111,7 +100,6 @@ final class CatalogLoaded extends CatalogState {
   }) {
     final newBooks = books ?? this.books;
     var category = selectedCategory ?? this.selectedCategory;
-    // Санат кітаптармен бірге жоғалса — 'Барлығы'-ға ораламыз.
     if (category != allCategories && !newBooks.any((b) => b.category == category)) {
       category = allCategories;
     }

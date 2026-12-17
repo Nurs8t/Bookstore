@@ -3,7 +3,6 @@ import 'dart:math';
 
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
-/// Кіру сессиясы: токен + кім кірді.
 class Session {
   final String token;
   final String email;
@@ -17,7 +16,6 @@ class Session {
     required this.createdAt,
   });
 
-  /// Экранда толық көрсетпеу үшін: a9f3K2••••••••x7Q
   String get maskedToken =>
       token.length <= 10 ? '••••••' : '${token.substring(0, 6)}••••••••${token.substring(token.length - 3)}';
 
@@ -36,14 +34,6 @@ class Session {
       );
 }
 
-/// Secure Vault: сессия токені ШИФРЛАНҒАН қоймада сақталады.
-///
-///   iOS     → Keychain (Secure Enclave)
-///   Android → KeyStore (AES-256, TEE чипі)
-///
-/// SharedPreferences-тен айырмасы: ол ашық .plist / .xml файл, оны root/jailbreak
-/// жасалған телефонда немесе бэкап арқылы оқуға болады. Токен, құпиясөз,
-/// API кілттері сияқты құпия деректер ТЕК осындай қоймада сақталуы керек.
 class SessionStore {
   static const String _key = 'auth_session';
 
@@ -52,7 +42,6 @@ class SessionStore {
 
   final FlutterSecureStorage _storage;
 
-  /// Жаңа сессия: кездейсоқ 32 байттық токен жасап, шифрланған қоймаға жазады.
   Future<Session> create({required String email, required String username}) async {
     final session = Session(
       token: _newToken(),
@@ -64,7 +53,6 @@ class SessionStore {
     return session;
   }
 
-  /// Сақталған сессия (жоқ болса — null).
   Future<Session?> read() async {
     final raw = await _storage.read(key: _key);
     if (raw == null) return null;
@@ -76,7 +64,6 @@ class SessionStore {
     }
   }
 
-  /// Шығу: токенді өшіру.
   Future<void> clear() => _storage.delete(key: _key);
 
   static String _newToken() {

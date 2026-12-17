@@ -15,7 +15,6 @@ import 'package:kazakh_book_shop/services/database_helper.dart';
 import 'package:kazakh_book_shop/services/maps_launcher.dart';
 import 'package:kazakh_book_shop/services/location_service.dart';
 
-/// Оқырман күнделігі: модель, GPS логикасы (нағыз GPS-сіз), Cubit + SQLite + файлдар.
 void main() {
   sqfliteFfiInit();
   databaseFactory = databaseFactoryFfi;
@@ -132,7 +131,6 @@ void main() {
       expect(google.host, 'www.google.com');
       expect(google.queryParameters['query'], '43.238949,76.889709');
 
-      // 2GIS-те реті керісінше: бойлық, сосын ендік.
       expect(MapsLauncher.uriFor(MapsApp.twoGis, lat, lng).toString(), 'https://2gis.kz/geo/76.889709,43.238949');
     });
 
@@ -147,7 +145,7 @@ void main() {
       final gw = _FakeGateway(permission: LocationPermission.whileInUse, fix: narxoz);
       final result = await LocationService(gateway: gw).getCurrent();
       expect(result, isA<LocationFound>().having((r) => r.fix.latitude, 'lat', 43.238949));
-      expect(gw.requested, isFalse); // рұқсат бұрыннан бар — қайта сұралмайды
+      expect(gw.requested, isFalse);
     });
 
     test('GPS өшірулі → LocationServiceDisabled, рұқсат сұралмайды', () async {
@@ -174,7 +172,7 @@ void main() {
     test('«Қайта сұрамау» → LocationPermissionDeniedForever', () async {
       final gw = _FakeGateway(permission: LocationPermission.deniedForever);
       expect(await LocationService(gateway: gw).getCurrent(), isA<LocationPermissionDeniedForever>());
-      expect(gw.requested, isFalse); // жүйе бәрібір терезе шығармайды
+      expect(gw.requested, isFalse);
     });
 
     test('GPS уақыты өтті / қате → LocationFailed, exception сыртқа шықпайды', () async {
@@ -195,7 +193,6 @@ void main() {
     tearDown(() => tmp.deleteSync(recursive: true));
     tearDownAll(db.close);
 
-    /// image_picker қайтаратын уақытша файлдың орнына.
     String fakePickedPhoto() {
       final f = File(p.join(tmp.path, 'image_picker_123.jpg'))..writeAsBytesSync([0xFF, 0xD8, 0xFF, 0xD9]);
       return f.path;
@@ -219,7 +216,6 @@ void main() {
       expect(cubit.state.count, 1);
       expect(cubit.state.geotaggedCount, 1);
 
-      // «Қолданбаны қайта ашу»
       final reopened = build();
       await reopened.load();
       expect(reopened.state.entries.single.bookTitle, 'Ұлпан');
@@ -252,7 +248,6 @@ void main() {
   });
 }
 
-/// Нағыз Geolocator-дің орнына: әр сценарийді қолмен береміз.
 class _FakeGateway implements LocationGateway {
   _FakeGateway({
     this.serviceEnabled = true,

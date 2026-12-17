@@ -4,7 +4,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:kazakh_book_shop/models/book.dart';
 import 'package:kazakh_book_shop/services/deep_link_service.dart';
 
-/// Deep Linking: narxoz://store/product/{id} → кітап беті.
 void main() {
   group('bookIdFromUri', () {
     test('Дұрыс сілтеме → id', () {
@@ -80,7 +79,7 @@ void main() {
 
     testWidgets('Face ID құлпы тұрса — күтеді, құлып ашылғанда ашылады', (tester) async {
       await tester.pumpWidget(app());
-      service.lockForTest(); // қолданба Face ID құлпымен ашылды
+      service.lockForTest();
       service.handle(Uri.parse('narxoz://store/product/2'));
       await tester.pumpAndSettle();
       expect(find.text('ДЕТАЛЬ: Абай жолы'), findsNothing);

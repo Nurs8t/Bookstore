@@ -6,9 +6,6 @@ import '../utils/app_theme.dart';
 import 'registration_screen.dart';
 import 'root_screen.dart';
 
-/// Кіру экраны. BlocConsumer екі жұмысты бөледі:
-///   listener — бір реттік әрекеттер (SnackBar, навигация); экранды сызбайды;
-///   builder  — күйге қарай виджет сызады (батырма немесе спиннер).
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
 
@@ -36,14 +33,12 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 
   void _openCatalog() {
-    // Артқа қайтқанда кіру экранына оралмау үшін бүкіл стекті ауыстырамыз.
     Navigator.of(context).pushAndRemoveUntil(
       MaterialPageRoute(builder: (_) => const RootScreen()),
       (_) => false,
     );
   }
 
-  /// Тіркелу экраны. Тіркелген соң AuthSuccess болады → каталогқа өтеміз.
   Future<void> _openRegistration() async {
     await Navigator.of(context).push(
       MaterialPageRoute(builder: (_) => const RegistrationScreen()),
@@ -62,9 +57,6 @@ class _LoginScreenState extends State<LoginScreen> {
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 420),
               child: BlocConsumer<AuthCubit, AuthState>(
-                // ---------- LISTENER: бір реттік әрекеттер ----------
-                // Тек осы экран көрініп тұрғанда әрекет етеміз
-                // (тіркелу экраны ашық болса, ол өз диалогын көрсетеді).
                 listenWhen: (_, __) => ModalRoute.of(context)?.isCurrent ?? true,
                 listener: (context, state) {
                   if (state is AuthError) {
@@ -85,7 +77,6 @@ class _LoginScreenState extends State<LoginScreen> {
                     _openCatalog();
                   }
                 },
-                // ---------- BUILDER: экранды сызу ----------
                 builder: (context, state) {
                   final isLoading = state is AuthLoading;
                   return Form(
@@ -93,7 +84,6 @@ class _LoginScreenState extends State<LoginScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        // Қолданба белгішесі (ашық кітап + шаңырақ)
                         Center(
                           child: ClipRRect(
                             borderRadius: BorderRadius.circular(22),
@@ -153,7 +143,6 @@ class _LoginScreenState extends State<LoginScreen> {
                               (v == null || v.isEmpty) ? 'Құпиясөзді енгізіңіз' : null,
                         ),
                         const SizedBox(height: 24),
-                        // AuthLoading кезінде батырманың орнына спиннер.
                         SizedBox(
                           height: 52,
                           child: isLoading
@@ -177,7 +166,6 @@ class _LoginScreenState extends State<LoginScreen> {
                           child: const Text('Қонақ ретінде жалғастыру'),
                         ),
                         const Divider(height: 24),
-                        // Wrap: тар экранда немесе үлкен қаріпте батырма келесі жолға түседі.
                         Wrap(
                           alignment: WrapAlignment.center,
                           crossAxisAlignment: WrapCrossAlignment.center,

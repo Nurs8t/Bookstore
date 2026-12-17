@@ -239,7 +239,7 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
                 ),
                 const SizedBox(height: 14),
                 DropdownButtonFormField<UserRole>(
-                  isExpanded: true, // тар экранда мәтін қысқарады, overflow болмайды
+                  isExpanded: true,
                   initialValue: _role,
                   decoration: const InputDecoration(
                     labelText: 'Рөліңіз',

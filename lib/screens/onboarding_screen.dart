@@ -5,12 +5,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../utils/app_theme.dart';
 
-/// Алғашқы ашылғандағы таныстыру (onboarding): 3 бет, PageView, нүктелер,
-/// «Өткізу» және «Оқуды бастау». Бір рет көрсетіледі — белгі SharedPreferences-те.
 class OnboardingScreen extends StatefulWidget {
   const OnboardingScreen({super.key, required this.next});
 
-  /// Таныстырудан кейінгі экран (әдетте кіру экраны).
   final WidgetBuilder next;
 
   static const String prefsKey = 'onboarding_done';
@@ -23,7 +20,6 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   final PageController _pages = PageController();
   int _index = 0;
 
-  // Таныстыру фоны: карамельдің қоюырақ реңі — ақ мәтін анық оқылады.
   static const Color _bg = Color(0xFF94561C);
 
   static const _slides = [
@@ -96,7 +92,6 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 itemBuilder: (_, i) => _SlideView(slide: _slides[i]),
               ),
             ),
-            // Нүктелер
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
@@ -152,7 +147,6 @@ class _SlideView extends StatelessWidget {
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, box) {
-        // Сурет алаңы экран биіктігіне қарай: кішкентай экранда да мәтінге орын қалады.
         final artHeight = math.min(box.maxHeight * 0.55, 360.0);
         return SingleChildScrollView(
           padding: const EdgeInsets.symmetric(horizontal: 28),
@@ -186,7 +180,6 @@ class _SlideView extends StatelessWidget {
   }
 }
 
-/// Мұқаба: дөңгелектенген бұрыштар және көлеңке.
 class _Cover extends StatelessWidget {
   const _Cover(this.asset, {required this.width});
 
@@ -212,7 +205,6 @@ class _Cover extends StatelessWidget {
   }
 }
 
-/// 1-бет: желпуіш сияқты жайылған үш кітап.
 class _FannedCovers extends StatelessWidget {
   const _FannedCovers();
 
@@ -238,7 +230,6 @@ class _FannedCovers extends StatelessWidget {
   }
 }
 
-/// 2-бет: бір кітап, айналасында жылы жарық.
 class _SingleCover extends StatelessWidget {
   const _SingleCover();
 
@@ -257,7 +248,6 @@ class _SingleCover extends StatelessWidget {
   }
 }
 
-/// 3-бет: күнделіктің мүмкіндіктері — камера, GPS, карта.
 class _FeatureIcons extends StatelessWidget {
   const _FeatureIcons();
 

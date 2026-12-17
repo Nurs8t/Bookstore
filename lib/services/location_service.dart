@@ -2,7 +2,6 @@ import 'package:geolocator/geolocator.dart';
 
 import '../models/diary_entry.dart';
 
-/// GPS сұрауының нәтижесі. Sealed: UI әр жағдайды `switch` арқылы міндетті түрде өңдейді.
 sealed class LocationResult {
   const LocationResult();
 }
@@ -12,17 +11,14 @@ final class LocationFound extends LocationResult {
   const LocationFound(this.fix);
 }
 
-/// Құрылғыда GPS (Location Services) өшірулі.
 final class LocationServiceDisabled extends LocationResult {
   const LocationServiceDisabled();
 }
 
-/// Пайдаланушы «Рұқсат бермеу» басты — келесі жолы қайта сұрауға болады.
 final class LocationPermissionDenied extends LocationResult {
   const LocationPermissionDenied();
 }
 
-/// «Қайта сұрамау» (Android) немесе iOS-та бір рет бас тартқан — енді тек баптаулардан.
 final class LocationPermissionDeniedForever extends LocationResult {
   const LocationPermissionDeniedForever();
 }
@@ -32,8 +28,6 @@ final class LocationFailed extends LocationResult {
   const LocationFailed(this.message);
 }
 
-/// Geolocator-ге жұқа қабат. Интерфейс болғандықтан тестте жалған (fake) нұсқасын береміз —
-/// нағыз GPS-сіз барлық тармақты тексеруге болады.
 abstract interface class LocationGateway {
   Future<bool> isServiceEnabled();
   Future<LocationPermission> checkPermission();
@@ -57,12 +51,10 @@ class GeolocatorGateway implements LocationGateway {
 
   @override
   Future<GeoFix> currentPosition() async {
-    // `desiredAccuracy: LocationAccuracy.high` параметрінің жаңа түрі:
-    // geolocator 10+ нұсқасында ол LocationSettings ішіне көшті.
     final p = await Geolocator.getCurrentPosition(
       locationSettings: const LocationSettings(
         accuracy: LocationAccuracy.high,
-        timeLimit: Duration(seconds: 20), // ғимарат ішінде GPS ұзақ іздеуі мүмкін
+        timeLimit: Duration(seconds: 20),
       ),
     );
     return GeoFix(
@@ -81,7 +73,6 @@ class GeolocatorGateway implements LocationGateway {
   Future<bool> openAppSettings() => Geolocator.openAppSettings();
 }
 
-/// Ағымдағы орынды алу: GPS қосулы ма → рұқсат бар ма (жоқ болса сұраймыз) → координаттар.
 class LocationService {
   LocationService({LocationGateway? gateway}) : _gw = gateway ?? const GeolocatorGateway();
 
@@ -89,10 +80,8 @@ class LocationService {
 
   Future<LocationResult> getCurrent() async {
     try {
-      // 1) Құрылғыда геолокация мүлде өшірулі болса — рұқсат сұраудың мағынасы жоқ.
       if (!await _gw.isServiceEnabled()) return const LocationServiceDisabled();
 
-      // 2) Рұқсатты тексеріп, қажет болса жүйелік терезе арқылы сұраймыз.
       var permission = await _gw.checkPermission();
       if (permission == LocationPermission.denied) {
         permission = await _gw.requestPermission();
@@ -109,10 +98,8 @@ class LocationService {
           break;
       }
 
-      // 3) Координаттар.
       return LocationFound(await _gw.currentPosition());
     } catch (e) {
-      // TimeoutException, PlatformException т.б. — қолданба құламайды.
       return LocationFailed('Координаттарды алу мүмкін болмады: $e');
     }
   }

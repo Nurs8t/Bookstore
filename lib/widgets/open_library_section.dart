@@ -6,16 +6,11 @@ import '../services/book_api_service.dart' show ApiException;
 import '../services/open_library_service.dart';
 import '../utils/app_theme.dart';
 
-/// Кітап бетіндегі «Open Library-де» бөлімі: автордың әлемдік каталогтағы шығармалары.
-///
-/// Нағыз бұлттық REST API-ден (openlibrary.org) тірі сұраныс, 3 күй:
-///   жүктелу (спиннер) → нәтиже (мұқабалар тізімі) → қате + «Қайта көру».
 class OpenLibrarySection extends StatefulWidget {
   const OpenLibrarySection({super.key, required this.author, this.service});
 
   final String author;
 
-  /// Тесттерде жалған сервис беру үшін.
   final OpenLibraryService? service;
 
   @override
@@ -101,7 +96,6 @@ class _OpenLibrarySectionState extends State<OpenLibrarySection> {
   }
 
   Widget _buildBody(BuildContext context) {
-    // 1) Жүктелу
     if (_loading) {
       return const Padding(
         padding: EdgeInsets.symmetric(vertical: 20),
@@ -109,7 +103,6 @@ class _OpenLibrarySectionState extends State<OpenLibrarySection> {
       );
     }
 
-    // 3) Қате + «Қайта көру»
     final error = _error;
     if (error != null) {
       return Container(
@@ -141,7 +134,6 @@ class _OpenLibrarySectionState extends State<OpenLibrarySection> {
       );
     }
 
-    // 2) Нәтиже
     final result = _result!;
     if (result.works.isEmpty) {
       return Text(
@@ -212,7 +204,6 @@ class _WorkCard extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 6),
-            // Биіктігі шектеулі — мәтін көп болса қиылады, overflow болмайды.
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,

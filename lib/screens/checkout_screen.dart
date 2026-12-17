@@ -11,18 +11,9 @@ import '../utils/app_theme.dart';
 import '../utils/formatters.dart';
 import '../utils/validators.dart';
 
-/// Тапсырыс беру формасы.
-///
-///   Себет ──«Рәсімдеу»──▶ CheckoutScreen ──валидация──▶ OrdersCubit.placeOrder()
-///                                                   └──▶ CartBloc: ClearCartEvent
-///   Сәтті болса — `Navigator.pop(context, order)`: себет экраны растау терезесін шығарады.
-///
-/// Форманың өрістері — ephemeral state (тек осы экранға керек), сондықтан
-/// StatefulWidget + TextEditingController жеткілікті; BLoC-қа шығармаймыз.
 class CheckoutScreen extends StatefulWidget {
   const CheckoutScreen({super.key, this.deliveryStore});
 
-  /// Соңғы мекенжайдың қоймасы (тесттерде ауыстыруға болады).
   final DeliveryStore? deliveryStore;
 
   @override
@@ -41,25 +32,20 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
   PaymentMethod _payment = PaymentMethod.cardOnDelivery;
   bool _submitting = false;
 
-  /// «Келесі жолы есте сақтау»: телефон мен мекенжай Keychain/KeyStore-ға жазылады.
   bool _remember = true;
   bool _restored = false;
   late final DeliveryStore _store = widget.deliveryStore ?? DeliveryStore();
 
-  /// Бірінші «Растау» басылғанға дейін қателерді көрсетпейміз —
-  /// пайдаланушы әлі тере бастамай жатып қызыл жазу шықпауы үшін.
   AutovalidateMode _autovalidate = AutovalidateMode.disabled;
 
   @override
   void initState() {
     super.initState();
-    // Кірген пайдаланушының атын алдын ала толтырамыз.
     final auth = context.read<AuthCubit>().state;
     if (auth is AuthSuccess) _nameController.text = auth.username;
     _restoreLastDelivery();
   }
 
-  /// Алдыңғы тапсырыстың мәліметтерін толтыру (пайдаланушы әлі ештеңе термесе ғана).
   Future<void> _restoreLastDelivery() async {
     DeliveryInfo? last;
     try {
@@ -69,7 +55,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     }
     if (last == null || !mounted || _phoneController.text.isNotEmpty) return;
 
-    final info = last; // closure ішінде null емес екені анық болуы үшін
+    final info = last;
     final digits = Validators.phoneDigits(info.phone);
     setState(() {
       if (info.fullName.isNotEmpty) _nameController.text = info.fullName;
@@ -131,21 +117,18 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
       ));
       return;
     }
-    // Есте сақтау немесе ұмыту. Қате болса да тапсырыс бәрібір сәтті.
     try {
       _remember ? await _store.save(delivery) : await _store.clear();
     } catch (e) {
       debugPrint('Мекенжайды сақтау мүмкін болмады: $e');
     }
     if (!mounted) return;
-    // Тапсырыс сақталды — енді ғана себетті тазалаймыз.
     context.read<CartBloc>().add(const ClearCartEvent());
     Navigator.pop(context, order);
   }
 
   @override
   Widget build(BuildContext context) {
-    // Себет тазаланғанда (тапсырыстан кейін) бос себетті сызбау үшін buildWhen.
     return BlocBuilder<CartBloc, CartState>(
       buildWhen: (_, next) => !next.isEmpty,
       builder: (context, cart) {
@@ -215,7 +198,6 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                       onSelectionChanged: (s) => setState(() => _method = s.first),
                     ),
                     const SizedBox(height: 12),
-                    // Курьер таңдалса ғана мекенжай өрістері көрінеді және тексеріледі.
                     AnimatedSize(
                       duration: const Duration(milliseconds: 200),
                       alignment: Alignment.topCenter,
@@ -338,7 +320,6 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
       );
 }
 
-/// Сома: кітаптар + жеткізу = жалпы.
 class _Summary extends StatelessWidget {
   final CartState cart;
   final int fee;

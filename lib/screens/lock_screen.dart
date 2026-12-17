@@ -8,20 +8,11 @@ import '../utils/app_theme.dart';
 import 'login_screen.dart';
 import 'root_screen.dart';
 
-/// Құлып экраны: сақталған сессия бар, бірақ баптауларда Face ID қорғауы қосулы.
-///
-///   main() ──сессия бар + biometricLock──▶ LockScreen ──Face ID сәтті──▶ RootScreen
-///                                              └──«Басқа аккаунт»──▶ logout → LoginScreen
-///
-/// Сессия токені Keychain/KeyStore-да тұр (Secure Vault); Face ID — оған қосымша қабат:
-/// телефонды біреу алса да, қолданбаны аша алмайды.
 class LockScreen extends StatefulWidget {
   const LockScreen({super.key, this.biometrics, this.next});
 
-  /// Тесттерде жалған сервис беру үшін.
   final BiometricService? biometrics;
 
-  /// Құлып ашылған соң көрсетілетін экран (әдепкі — RootScreen).
   final WidgetBuilder? next;
 
   @override
@@ -38,7 +29,6 @@ class _LockScreenState extends State<LockScreen> {
   @override
   void initState() {
     super.initState();
-    // Экран сызылған соң бірден Face ID терезесін ашамыз.
     WidgetsBinding.instance.addPostFrameCallback((_) => _unlock());
   }
 
@@ -69,7 +59,6 @@ class _LockScreenState extends State<LockScreen> {
         Navigator.of(context).pushReplacement(
           MaterialPageRoute(builder: widget.next ?? (_) => const RootScreen()),
         );
-        // Құлып тұрғанда келген сілтеме болса — енді ашамыз.
         DeepLinkService.instance.unlock();
         return;
       case BiometricFailed():
@@ -82,7 +71,6 @@ class _LockScreenState extends State<LockScreen> {
     setState(() => _checking = false);
   }
 
-  /// Face ID-сіз кіру: сессияны жауып, кіру экранына (email + құпиясөз).
   Future<void> _usePassword() async {
     await context.read<AuthCubit>().logout();
     if (!mounted) return;
@@ -124,7 +112,6 @@ class _LockScreenState extends State<LockScreen> {
                     ),
                   ],
                   const SizedBox(height: 32),
-                  // Үлкен батырма: басса — Face ID терезесі қайта ашылады.
                   SizedBox(
                     width: 112,
                     height: 112,

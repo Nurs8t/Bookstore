@@ -13,8 +13,6 @@ import 'package:kazakh_book_shop/repositories/book_repository.dart';
 import 'package:kazakh_book_shop/services/book_api_service.dart';
 import 'package:kazakh_book_shop/services/database_helper.dart';
 
-/// CatalogBloc: Fetch / Refresh / Filter / Remove / Restore оқиғалары.
-/// Интернетті MockClient арқылы "қосып-өшіреміз".
 void main() {
   sqfliteFfiInit();
   databaseFactory = databaseFactoryFfi;
@@ -51,8 +49,6 @@ void main() {
   blocTest<CatalogBloc, CatalogState>(
     'Fetch, интернет бар: Loading → Loaded (3 кітап)',
     build: () => CatalogBloc(repository: online()),
-    // Тұрақты 300 мс күту емес: Loading-тен кейінгі нақты нәтижені күтеміз.
-    // (Барлық тест қатар жүргенде компьютер баяулап, 300 мс жетпей қалатын.)
     act: (bloc) async {
       bloc.add(const FetchBooksEvent());
       await bloc.stream.firstWhere((s) => s is! CatalogLoading).timeout(const Duration(seconds: 10));
@@ -68,8 +64,6 @@ void main() {
   blocTest<CatalogBloc, CatalogState>(
     'Fetch, интернет жоқ және кэш бос: Loading → Error',
     build: () => CatalogBloc(repository: offline()),
-    // Тұрақты 300 мс күту емес: Loading-тен кейінгі нақты нәтижені күтеміз.
-    // (Барлық тест қатар жүргенде компьютер баяулап, 300 мс жетпей қалатын.)
     act: (bloc) async {
       bloc.add(const FetchBooksEvent());
       await bloc.stream.firstWhere((s) => s is! CatalogLoading).timeout(const Duration(seconds: 10));
@@ -81,7 +75,7 @@ void main() {
   );
 
   test('Fetch, интернет жоқ, бірақ кэш бар: офлайн режимде Loaded', () async {
-    await online().getBooks(); // бір рет интернетпен жүктеліп, кэшке жазылды
+    await online().getBooks();
 
     final bloc = CatalogBloc(repository: offline())..add(const FetchBooksEvent());
     final loaded = await bloc.stream.firstWhere((s) => s is CatalogLoaded) as CatalogLoaded;
@@ -99,7 +93,7 @@ void main() {
 
     final completer = Completer<void>();
     bloc.add(RefreshBooksEvent(completer: completer));
-    await completer.future; // RefreshIndicator дәл осылай күтеді
+    await completer.future;
 
     final after = bloc.state as CatalogLoaded;
     expect(after.books.length, 3);
@@ -256,7 +250,6 @@ Book _book(String id, String title, String category) => Book(
       tags: const [],
     );
 
-/// Іздеу/сұрыптау тесттері үшін: әртүрлі автор, баға, рейтинг.
 List<Book> _shelf() => [
       const Book(
         id: '1', title: 'Махаббат, қызық мол жылдар', author: 'Әзілхан Нұршайықов',

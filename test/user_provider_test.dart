@@ -4,7 +4,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:kazakh_book_shop/models/user_profile.dart';
 import 'package:kazakh_book_shop/providers/user_provider.dart';
 
-/// Қолданушы профилінің shared_preferences-те сақталуы.
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -21,7 +20,7 @@ void main() {
     return user;
   }
 
-  setUp(() => SharedPreferences.setMockInitialValues({})); // әр тест таза қоймадан
+  setUp(() => SharedPreferences.setMockInitialValues({}));
 
   test('«Мені есте сақта» қосулы — профиль қайта ашқанда тұрады', () async {
     final user = await reopen();
@@ -36,7 +35,7 @@ void main() {
   test('«Мені есте сақта» өшік — профиль сақталмайды', () async {
     final user = await reopen();
     await user.register(profile, remember: false);
-    expect(user.isRegistered, isTrue); // осы сеанста бар
+    expect(user.isRegistered, isTrue);
 
     final reopened = await reopen();
     expect(reopened.isRegistered, isFalse);

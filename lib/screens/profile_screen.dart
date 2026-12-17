@@ -34,7 +34,6 @@ class ProfileScreen extends StatelessWidget {
     final ordersCount = context.select((OrdersCubit c) => c.state.count);
     final diaryCount = context.select((DiaryCubit c) => c.state.count);
     final cart = context.watch<CartBloc>().state;
-    // AuthCubit күйі: AuthSuccess болса — кірген аккаунт.
     final authState = context.watch<AuthCubit>().state;
     final account = authState is AuthSuccess ? authState : null;
     final isSignedIn = user != null || account != null;

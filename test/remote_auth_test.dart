@@ -30,7 +30,7 @@ void main() {
     await phone.register(email: 'nurs@narxoz.kz', password: 'qwerty1', fullName: 'Нұрсейіт');
     expect(cloud.users['nurs@narxoz.kz'], isNotNull);
 
-    FlutterSecureStorage.setMockInitialValues({}); // «басқа құрылғы»: Keychain бос
+    FlutterSecureStorage.setMockInitialValues({});
     final simulator = build(cloud);
     await simulator.login('nurs@narxoz.kz', 'qwerty1');
     expect(simulator.state, const AuthSuccess(username: 'Нұрсейіт', email: 'nurs@narxoz.kz'));

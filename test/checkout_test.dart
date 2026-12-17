@@ -11,8 +11,6 @@ import 'package:kazakh_book_shop/models/order.dart';
 import 'package:kazakh_book_shop/services/database_helper.dart';
 import 'package:kazakh_book_shop/utils/validators.dart';
 
-/// Тапсырыс беру формасы: валидация, телефон маскасы, жеткізу ақысы,
-/// SQLite-қа сақтау және v1 → v2 миграциясы.
 void main() {
   sqfliteFfiInit();
   databaseFactory = databaseFactoryFfi;
@@ -112,7 +110,7 @@ void main() {
     test('Жеткізу мәліметтері сақталып, қайта оқылады', () async {
       final order = OrderRecord.fromCart([const CartItem(book: _abai)], delivery: _courier);
       await db.insertOrder(order);
-      await db.close(); // «қолданбаны жабу»
+      await db.close();
 
       final saved = (await db.getOrders()).single;
       expect(saved.total, 3500 + 1000);
@@ -125,7 +123,6 @@ void main() {
     });
 
     test('Миграция v1 → v3: ескі тапсырыстар өшпейді, жаңа бағандар мен кестелер қосылады', () async {
-      // Ескі нұсқадағы (v1) дерекқорды қолмен жасаймыз — delivery бағандарынсыз.
       final old = await databaseFactory.openDatabase(
         path,
         options: OpenDatabaseOptions(
@@ -150,7 +147,6 @@ void main() {
       });
       await old.close();
 
-      // Жаңа нұсқа ашады → onUpgrade(1, 3)
       final orders = await db.getOrders();
       expect(orders.single.total, 3500);
       expect(orders.single.delivery, isNull);
@@ -159,7 +155,7 @@ void main() {
       await db.insertOrder(OrderRecord.fromCart([const CartItem(book: _abai)], delivery: _courier));
       expect((await db.getOrders()).length, 2);
       expect((await (await db.database).getVersion()), 4);
-      expect(await db.getDiaryEntries(), isEmpty); // v3 кестесі де қосылды
+      expect(await db.getDiaryEntries(), isEmpty);
     });
 
     test('Миграция v3 → v4: күнделік жазбалары сақталады, address бағаны қосылады', () async {
@@ -181,7 +177,7 @@ void main() {
       });
       await old.close();
 
-      final entries = await db.getDiaryEntries(); // onUpgrade(3, 4)
+      final entries = await db.getDiaryEntries();
       expect(entries.single.caption, 'Ескі жазба');
       expect(entries.single.address, isNull);
       expect(entries.single.placeLabel, '43.2389° N, 76.8897° E');

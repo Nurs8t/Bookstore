@@ -36,17 +36,9 @@ import 'package:kazakh_book_shop/screens/settings_screen.dart';
 import 'package:kazakh_book_shop/services/session_store.dart';
 import 'package:kazakh_book_shop/utils/app_theme.dart';
 
-/// Overflow тесті: әр экранды әртүрлі өлшемде және үлкен қаріппен сызамыз.
-///
-/// Flutter тестінде «RenderFlex overflowed by N pixels» (сары-қара жолақ) —
-/// бұл қате, ол тестті бірден құлатады. Яғни бұл тест өтсе, экрандарда
-/// overflow жоқ.
-///
-/// Іске қосу: flutter test test/overflow_test.dart
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  /// Тексерілетін құрылғылар (логикалық пиксель).
   const devices = <String, Size>{
     'iPhone SE (320×568)': Size(320, 568),
     'iPhone 15 (393×852)': Size(393, 852),
@@ -54,7 +46,6 @@ void main() {
     'iPad (1024×1366)': Size(1024, 1366),
   };
 
-  /// Әр экран: атауы → виджет жасайтын функция.
   final screens = <String, Widget Function()>{
     'Таныстыру': () => OnboardingScreen(next: (_) => const LoginScreen()),
     'Кіру': () => const LoginScreen(),
@@ -72,7 +63,6 @@ void main() {
     'Баптаулар': () => const SettingsScreen(),
     'Оқырман күнделігі': () => DiaryScreen(initialBookTitle: _books.first.title),
     'Күнделік жазбасы': () => DiaryEntryScreen(entry: _diary.first, photoPath: '/no/such/photo.jpg'),
-    // Картаның өзі тестке кірмейді (плиткалар интернеттен), бірақ астындағы карусель кіреді.
     'Карта каруселі': () => Scaffold(
           body: Align(
             alignment: Alignment.bottomCenter,
@@ -105,9 +95,6 @@ void main() {
             await tester.pumpWidget(_App(textScale: scale, child: screen.value()));
             await tester.pump();
             await tester.pump(const Duration(milliseconds: 600));
-
-            // takeException() жоқ: overflow болса, Flutter толық есепті (қай файл, қай жол)
-            // өзі басып шығарады және тест құлайды.
           });
         }
       });
@@ -130,7 +117,6 @@ void main() {
       await tester.pump(const Duration(milliseconds: 600));
 
       expect(find.byTooltip('Тізім көрінісі'), findsOneWidget);
-      // Overflow болса — Flutter толық есеппен тестті өзі құлатады.
     });
   }
 
@@ -143,13 +129,10 @@ void main() {
     for (final screen in [const CartScreen(), const CheckoutScreen()]) {
       await tester.pumpWidget(_App(textScale: 1.0, dark: true, child: screen));
       await tester.pump(const Duration(milliseconds: 600));
-      // Overflow болса — Flutter толық есеппен тестті өзі құлатады.
     }
   });
 }
 
-/// Нағыз қолданбадағыдай провайдерлер, бірақ күйлер алдын ала толтырылған
-/// (дерекқор мен желіге шықпайды).
 class _App extends StatelessWidget {
   const _App({required this.child, required this.textScale, this.dark = false});
 
@@ -200,8 +183,6 @@ class _App extends StatelessWidget {
   }
 }
 
-// ---- Күйі алдын ала берілген BLoC/Cubit-тер (тек тест үшін) ----
-
 class _SeededCartBloc extends CartBloc {
   _SeededCartBloc(CartState seed) {
     emit(seed);
@@ -232,8 +213,6 @@ class _SeededDiaryCubit extends DiaryCubit {
   }
 }
 
-// ---- Әдейі «ауыр» деректер: ұзын атаулар, үлкен бағалар ----
-
 Book _book(String id, String title, String author, int price) => Book(
       id: id,
       title: title,
@@ -241,7 +220,7 @@ Book _book(String id, String title, String author, int price) => Book(
       price: price,
       rating: 4.9,
       reviewsCount: 123456,
-      imagePath: '', // сурет орнына placeholder (тестте желі жоқ)
+      imagePath: '',
       synopsis: 'Қазақ әдебиетінің классикалық шығармасы. ' * 12,
       category: 'Роман-эпопея',
       tags: const ['Классика', 'Тарихи роман', 'Мектеп бағдарламасы', 'Бестселлер'],
@@ -280,7 +259,7 @@ final _orders = [
 final _diary = [
   DiaryEntry(
     id: 1,
-    photoFile: 'missing.jpg', // файл жоқ — белгіше көрінуі керек, қате емес
+    photoFile: 'missing.jpg',
     caption: 'Narxoz кітапханасында «Абай жолының» бірінші томын бастадым, өте әсерлі басталады',
     bookTitle: _books.first.title,
     location: GeoFix(

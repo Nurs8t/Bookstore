@@ -4,13 +4,11 @@ import 'package:flutter/services.dart';
 import '../models/book.dart';
 import '../utils/app_theme.dart';
 
-/// Deep Link бөлісу беті (modal bottom sheet): narxoz://store/product/{id}
 class ShareLinkSheet extends StatelessWidget {
   final Book book;
 
   const ShareLinkSheet({super.key, required this.book});
 
-  /// Бетті ашу үшін ыңғайлы әдіс.
   static Future<void> show(BuildContext context, Book book) {
     return showModalBottomSheet<void>(
       context: context,
@@ -24,13 +22,12 @@ class ShareLinkSheet extends StatelessWidget {
   }
 
   Future<void> _copy(BuildContext context) async {
-    // Бет жабылғаннан кейін context жарамсыз болады, сондықтан алдын ала аламыз.
     final messenger = ScaffoldMessenger.of(context);
     final navigator = Navigator.of(context);
 
     await Clipboard.setData(ClipboardData(text: book.deepLink));
 
-    navigator.pop(); // бетті жабу
+    navigator.pop();
     messenger
       ..clearSnackBars()
       ..showSnackBar(const SnackBar(content: Text('Сілтеме көшірілді ✓')));

@@ -11,7 +11,6 @@ import '../utils/formatters.dart';
 import '../widgets/empty_state.dart';
 import 'diary_screen.dart';
 
-/// Карта қабаты: көше картасы немесе спутник (+ жер атаулары).
 enum MapLayer {
   streets('Карта', Icons.map_outlined, '© OpenStreetMap contributors'),
   satellite('Спутник', Icons.satellite_alt_outlined, '© Esri, Maxar, Earthstar Geographics');
@@ -23,30 +22,18 @@ enum MapLayer {
   final String attribution;
 }
 
-/// «Мен кітаптарды қайда оқыдым»: координаттары бар күнделік жазбалары картада.
-///
-///   DiaryCubit.state.geotagged ──▶ сурет-маркерлер + төмендегі карусель
-///   карусельді сырғыту ──▶ карта сол нүктеге анимациямен ұшады
-///   маркерді басу      ──▶ карусель сол жазбаға ауысады
-///   «Маршрут»          ──▶ Apple Maps / Google Maps / 2GIS
-///
-/// Карта суреттері (плиткалар) — тегін, API кілтісіз: OpenStreetMap және Esri спутнигі.
-/// Жазбалардың өзі офлайн (SQLite), интернет тек карта суреттеріне керек.
 class DiaryMapScreen extends StatefulWidget {
   const DiaryMapScreen({super.key, this.focusEntryId});
 
-  /// Жазба бетінен «Картада көру» басылса — сол жазба таңдалып ашылады.
   final int? focusEntryId;
 
-  /// Карта ашылғандағы көрініс: бір нүкте болса — соған жақындатамыз,
-  /// бірнешеу болса — бәрі экранға сыятындай масштаб.
   static MapOptions optionsFor(
     List<LatLng> points, {
     EdgeInsets padding = const EdgeInsets.all(56),
     VoidCallback? onMapReady,
   }) {
     const interaction = InteractionOptions(
-      flags: InteractiveFlag.all & ~InteractiveFlag.rotate, // бұру өшірулі — солтүстік әрқашан жоғарыда
+      flags: InteractiveFlag.all & ~InteractiveFlag.rotate,
     );
     if (points.length == 1) {
       return MapOptions(
@@ -76,7 +63,6 @@ class _DiaryMapScreenState extends State<DiaryMapScreen> with TickerProviderStat
   int _selected = 0;
   bool _ready = false;
 
-  /// Төмендегі карусель картаның бір бөлігін жабады — масштабта соны ескереміз.
   static const EdgeInsets _fitPadding = EdgeInsets.fromLTRB(48, 96, 48, 230);
 
   @override
@@ -98,7 +84,6 @@ class _DiaryMapScreenState extends State<DiaryMapScreen> with TickerProviderStat
 
   static LatLng _pointOf(DiaryEntry e) => LatLng(e.location!.latitude, e.location!.longitude);
 
-  /// Картаны [target] нүктесіне жұмсақ «ұшырып» апару (500 мс, ease-in-out).
   void _flyTo(LatLng target, {double? zoom}) {
     if (!_ready) return;
     _flight?.dispose();
@@ -163,7 +148,6 @@ class _DiaryMapScreenState extends State<DiaryMapScreen> with TickerProviderStat
       );
     }
 
-    // Таңдалған маркер ең соңында сызылады — басқаларының үстінде тұруы үшін.
     final order = [
       for (var i = 0; i < entries.length; i++)
         if (i != _selected) i,
@@ -208,7 +192,6 @@ class _DiaryMapScreenState extends State<DiaryMapScreen> with TickerProviderStat
             ],
           ),
 
-          // Жоғарыда: Карта / Спутник ауыстырғышы
           Positioned(
             top: 12,
             left: 12,
@@ -233,7 +216,6 @@ class _DiaryMapScreenState extends State<DiaryMapScreen> with TickerProviderStat
             ),
           ),
 
-          // Оң жақта: масштаб және «барлығын көрсету»
           Positioned(
             top: 12,
             right: 12,
@@ -254,7 +236,6 @@ class _DiaryMapScreenState extends State<DiaryMapScreen> with TickerProviderStat
             ),
           ),
 
-          // Төменде: жазбалар каруселі және карта авторлығы
           Positioned(
             left: 0,
             right: 0,
@@ -298,7 +279,6 @@ class _DiaryMapScreenState extends State<DiaryMapScreen> with TickerProviderStat
     );
   }
 
-  /// Көше картасы — бір қабат; спутник — сурет + үстіңгі жер атаулары (гибрид).
   List<Widget> _tileLayers(MapLayer layer) {
     const agent = 'kz.narxoz.kazakh_book_shop';
     switch (layer) {
@@ -307,7 +287,7 @@ class _DiaryMapScreenState extends State<DiaryMapScreen> with TickerProviderStat
           TileLayer(
             key: const ValueKey('streets'),
             urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-            userAgentPackageName: agent, // OSM ережесі: сұраныста қолданба атауы болуы керек
+            userAgentPackageName: agent,
             maxNativeZoom: 19,
           ),
         ];
@@ -332,7 +312,6 @@ class _DiaryMapScreenState extends State<DiaryMapScreen> with TickerProviderStat
   }
 }
 
-/// Картаның үстіндегі жартылай мөлдір «шыны» панель.
 class _Glass extends StatelessWidget {
   final Widget child;
 
@@ -351,8 +330,6 @@ class _Glass extends StatelessWidget {
   }
 }
 
-/// Картадағы дөңгелек маркер: жазбаның суреті, ақ жиек, көлеңке.
-/// Таңдалғаны үлкенірек және дүкен түсімен жиектелген.
 class _PhotoMarker extends StatelessWidget {
   final String? photoPath;
   final bool selected;
@@ -384,8 +361,6 @@ class _PhotoMarker extends StatelessWidget {
   }
 }
 
-/// Картаның астындағы жазбалар каруселі. Сырғытқанда [onPageChanged] шақырылады —
-/// экран картаны сол нүктеге апарады.
 class DiaryEntriesCarousel extends StatelessWidget {
   const DiaryEntriesCarousel({
     super.key,
@@ -404,7 +379,6 @@ class DiaryEntriesCarousel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Қаріп өлшеміне қарай биіктік: үлкен қаріпте карточка да биіктейді.
     final scale = MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 1.6);
     return SizedBox(
       height: 90 + 44 * scale,
@@ -457,8 +431,6 @@ class _EntryMapCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    // Карточка биіктігі тұрақты: мәтіндер Expanded ішінде, әрқайсысы Flexible —
-                    // қаріп тым үлкен болса, мәтін қиылады, бірақ overflow болмайды.
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,

@@ -1,5 +1,3 @@
-/// Оқу жазбасы (мысалы: «Абай жолының 1-томын оқып шығу»).
-/// Тізім JSON мәтінге айналдырылып, shared_preferences-ке бір кілтпен жазылады.
 class NoteItem {
   final String id;
   final String title;
@@ -13,7 +11,6 @@ class NoteItem {
     this.isCompleted = false,
   });
 
-  /// Жаңа жазба: id — уақыт белгісі, күні — бүгінгі күн мен уақыт.
   factory NoteItem.create(String title) {
     final now = DateTime.now();
     String two(int n) => n.toString().padLeft(2, '0');
@@ -31,7 +28,6 @@ class NoteItem {
         isCompleted: isCompleted ?? this.isCompleted,
       );
 
-  /// Dart объектісі → Map (jsonEncode-қа дайын).
   Map<String, dynamic> toJson() => {
         'id': id,
         'title': title,
@@ -39,7 +35,6 @@ class NoteItem {
         'isCompleted': isCompleted,
       };
 
-  /// Map → Dart объектісі. Өріс жоқ болса — қауіпсіз әдепкі мән.
   factory NoteItem.fromJson(Map<String, dynamic> json) => NoteItem(
         id: json['id']?.toString() ?? '',
         title: json['title'] as String? ?? '',

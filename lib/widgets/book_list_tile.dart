@@ -13,7 +13,6 @@ class BookListTile extends StatelessWidget {
   final Book book;
   final VoidCallback onTap;
 
-  /// Hero тегі: берілсе, мұқаба деталь экранына анимациямен "ұшып" барады.
   final String? heroTag;
 
   const BookListTile({super.key, required this.book, required this.onTap, this.heroTag});
@@ -24,7 +23,6 @@ class BookListTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isFav = context.select((FavoritesCubit c) => c.state.isFavorite(book));
-    // select: тек ОСЫ кітаптың себетте бар-жоғы өзгергенде қайта сызылады.
     final inCart = context.select((CartBloc bloc) => bloc.state.contains(book));
 
     return Card(

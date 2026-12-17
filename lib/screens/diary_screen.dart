@@ -16,15 +16,6 @@ import '../utils/app_theme.dart';
 import '../utils/formatters.dart';
 import 'diary_map_screen.dart';
 
-/// Оқырман күнделігі: кітаптың / оқыған жердің суреті + GPS координаттары + жазба.
-///
-///   [Сурет алаңы]  ← камера (ImageSource.camera) немесе галерея (ImageSource.gallery)
-///   [GPS панелі]   ← Geolocator: ендік, бойлық, дәлдік, биіктік, уақыт
-///   [Жазба + кітап] → «Күнделікке сақтау» → DiaryCubit → SQLite + Documents/diary_photos
-///   [Жазбалар тізімі]
-///
-/// Жаңа жазбаның жобасы (сурет, координаттар, мәтін) — ephemeral state, сондықтан
-/// StatefulWidget. Сақталған жазбалар — app state, DiaryCubit-те.
 class DiaryScreen extends StatefulWidget {
   const DiaryScreen({
     super.key,
@@ -34,10 +25,8 @@ class DiaryScreen extends StatefulWidget {
     this.addressLookup,
   });
 
-  /// Кітап бетінен ашылса — сол кітап алдын ала таңдалады.
   final String? initialBookTitle;
 
-  /// Тесттерде ауыстыру үшін.
   final MediaService? media;
   final LocationService? location;
   final AddressLookup? addressLookup;
@@ -52,12 +41,12 @@ class _DiaryScreenState extends State<DiaryScreen> {
   late final AddressLookup _addresses = widget.addressLookup ?? const GeocodingAddressLookup();
   final _captionController = TextEditingController();
 
-  String? _photoPath; // уақытша файл (image_picker)
+  String? _photoPath;
   GeoFix? _fix;
   bool _locating = false;
-  String? _address; // координаттан анықталған мекенжай
+  String? _address;
   bool _resolvingAddress = false;
-  String? _locationNote; // рұқсат берілмесе — панельде түсіндірме
+  String? _locationNote;
   late String? _bookTitle = widget.initialBookTitle;
   String? _captionError;
   bool _saving = false;
@@ -68,9 +57,6 @@ class _DiaryScreenState extends State<DiaryScreen> {
     super.dispose();
   }
 
-  // ---------------------------------------------------------------- сурет
-
-  /// Модальды төменгі парақ: Камера немесе Галерея.
   Future<void> _chooseSource() async {
     final source = await showModalBottomSheet<ImageSource>(
       context: context,
@@ -102,7 +88,6 @@ class _DiaryScreenState extends State<DiaryScreen> {
     switch (result) {
       case MediaPicked(:final path):
         setState(() => _photoPath = path);
-        // Сурет түскен соң координаттарды автоматты түрде аламыз.
         if (_fix == null && !_locating) await _fetchLocation();
       case MediaCancelled():
         break;
@@ -120,8 +105,6 @@ class _DiaryScreenState extends State<DiaryScreen> {
         _snack(message);
     }
   }
-
-  // ---------------------------------------------------------------- GPS
 
   Future<void> _fetchLocation() async {
     setState(() {
@@ -162,19 +145,15 @@ class _DiaryScreenState extends State<DiaryScreen> {
     }
   }
 
-  /// Координаттан мекенжай: «Жандосов көшесі, 55, Алматы». Интернет болмаса — жай координат қалады.
   Future<void> _resolveAddress(GeoFix fix) async {
     setState(() => _resolvingAddress = true);
     final address = await _addresses.addressOf(fix.latitude, fix.longitude);
     if (!mounted) return;
     setState(() {
       _resolvingAddress = false;
-      // Осы уақытта жаңа координат алынып қалса — ескі мекенжайды қоймаймыз.
       if (identical(_fix, fix)) _address = address;
     });
   }
-
-  // ---------------------------------------------------------------- сақтау
 
   Future<void> _save() async {
     final photo = _photoPath;
@@ -214,8 +193,6 @@ class _DiaryScreenState extends State<DiaryScreen> {
     }
   }
 
-  // ---------------------------------------------------------------- көмекшілер
-
   void _snack(String text, {bool error = false}) {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
@@ -246,7 +223,6 @@ class _DiaryScreenState extends State<DiaryScreen> {
     if (open == true) await onOpen();
   }
 
-  /// Таңдаулылар мен сатып алынған кітаптар атаулары (қайталанбайды).
   List<String> _bookOptions(BuildContext context) {
     final titles = <String>{
       if (widget.initialBookTitle != null) widget.initialBookTitle!,
@@ -255,8 +231,6 @@ class _DiaryScreenState extends State<DiaryScreen> {
     };
     return titles.toList();
   }
-
-  // ---------------------------------------------------------------- UI
 
   @override
   Widget build(BuildContext context) {
@@ -329,7 +303,7 @@ class _DiaryScreenState extends State<DiaryScreen> {
               const Divider(height: 32),
               DropdownButtonFormField<String?>(
                 initialValue: _bookTitle,
-                isExpanded: true, // ұзын атау тар экранда сыймаса — «…»
+                isExpanded: true,
                 decoration: const InputDecoration(
                   labelText: 'Кітап (міндетті емес)',
                   prefixIcon: Icon(Icons.menu_book_outlined),
@@ -413,7 +387,6 @@ class _DiaryScreenState extends State<DiaryScreen> {
   }
 }
 
-/// Сурет алаңы: таңдалса — `Image.file`, әйтпесе камера белгішесі.
 class _PhotoPreview extends StatelessWidget {
   final String? path;
   final VoidCallback? onTap;
@@ -477,7 +450,6 @@ class _PhotoPlaceholder extends StatelessWidget {
           children: [
             Icon(Icons.add_a_photo_outlined, size: 56, color: Colors.brown.shade300),
             const SizedBox(height: 8),
-            // Сурет алаңының биіктігі тұрақты (4:3): үлкен қаріпте мәтін сыймаса — қысқарады.
             Flexible(
               child: Text(
                 text,
@@ -493,7 +465,6 @@ class _PhotoPlaceholder extends StatelessWidget {
   }
 }
 
-/// GPS панелі: іздеу кезінде спиннер, табылса — ендік, бойлық, дәлдік, биіктік, уақыт.
 class _GpsPanel extends StatelessWidget {
   final GeoFix? fix;
   final bool locating;
@@ -552,7 +523,6 @@ class _GpsPanel extends StatelessWidget {
       content = Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Мекенжай — ең үстінде, үлкен әріппен: адамға сандардан гөрі түсінікті.
           Padding(
             padding: const EdgeInsets.only(bottom: 8),
             child: Row(
@@ -592,8 +562,6 @@ class _GpsPanel extends StatelessWidget {
   }
 }
 
-/// Тізімдегі бір жазба: шағын сурет, мәтін, кітап, координаттар, уақыт.
-/// Солға сырғытса — растаумен өшіріледі.
 class _DiaryEntryCard extends StatelessWidget {
   final DiaryEntry entry;
   final String? photoPath;
@@ -696,7 +664,6 @@ class _DiaryEntryCard extends StatelessWidget {
   }
 }
 
-/// Сурет файлы: жоқ болса (өшірілген / тест) — белгіше.
 class DiaryPhoto extends StatelessWidget {
   final String? path;
   final int? cacheWidth;
@@ -714,14 +681,12 @@ class DiaryPhoto extends StatelessWidget {
     return Image.file(
       File(p),
       fit: BoxFit.cover,
-      // Тізімде 72 px сурет үшін 1080 px-ті толық декодтамаймыз — жад үнемделеді.
       cacheWidth: cacheWidth,
       errorBuilder: (_, __, ___) => fallback,
     );
   }
 }
 
-/// Жазбаның толық беті: үлкен сурет және барлық координаттар.
 class DiaryEntryScreen extends StatelessWidget {
   final DiaryEntry entry;
   final String? photoPath;
@@ -771,7 +736,6 @@ class DiaryEntryScreen extends StatelessWidget {
                 line(Icons.gps_fixed, 'Дәлдік: ± ${location.accuracy.toStringAsFixed(1)} м'),
                 line(Icons.terrain_outlined, 'Биіктік: ${location.altitude.toStringAsFixed(0)} м'),
                 const SizedBox(height: 16),
-                // Wrap: тар экранда екінші батырма келесі жолға түседі.
                 Wrap(
                   spacing: 10,
                   runSpacing: 10,

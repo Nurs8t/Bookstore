@@ -4,8 +4,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../blocs/cart/cart_bloc.dart';
 import '../screens/cart_screen.dart';
 
-/// AppBar-дағы тірі себет белгісі. BlocBuilder тек себет күйі өзгергенде қайта сызады;
-/// buildWhen — тек дана саны өзгергенде (баға өзгерсе — қажет емес).
 class CartBadgeButton extends StatelessWidget {
   const CartBadgeButton({super.key});
 

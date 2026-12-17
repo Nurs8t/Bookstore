@@ -12,8 +12,6 @@ import '../widgets/empty_state.dart';
 import 'checkout_screen.dart';
 import 'orders_screen.dart';
 
-/// Себет экраны: `BlocBuilder<CartBloc, CartState>` күй өзгерген сайын қайта сызады;
-/// батырмалар тек оқиға жібереді (RemoveProductEvent, ClearCartEvent...).
 class CartScreen extends StatelessWidget {
   const CartScreen({super.key});
 
@@ -39,8 +37,6 @@ class CartScreen extends StatelessWidget {
     }
   }
 
-  /// Тапсырыс формасын ашады. Форма тапсырысты сақтап, себетті тазалайды да,
-  /// жасалған тапсырысты қайтарады; пайдаланушы артқа шықса — null.
   Future<void> _checkout(BuildContext context) async {
     final order = await Navigator.push<OrderRecord>(
       context,
@@ -226,7 +222,6 @@ class _CartItemTile extends StatelessWidget {
                     children: [
                       _QuantityStepper(
                         quantity: item.quantity,
-                        // context.read — тек басқанда (build ішінде емес): тыңдамай, event жібереді.
                         onDecrement: () =>
                             context.read<CartBloc>().add(DecrementProductEvent(book.id)),
                         onIncrement: () => context.read<CartBloc>().add(AddProductEvent(book)),

@@ -24,7 +24,6 @@ class UserProfile {
     required this.subscribed,
   });
 
-  /// Профиль → JSON (shared_preferences-ке жазу үшін). Рөл атауымен сақталады.
   Map<String, dynamic> toJson() => {
         'fullName': fullName,
         'email': email,
@@ -32,7 +31,6 @@ class UserProfile {
         'subscribed': subscribed,
       };
 
-  /// JSON → Профиль. Белгісіз рөл келсе — Студент.
   factory UserProfile.fromJson(Map<String, dynamic> json) => UserProfile(
         fullName: json['fullName'] as String? ?? '',
         email: json['email'] as String? ?? '',

@@ -7,8 +7,6 @@ import 'package:kazakh_book_shop/models/note_item.dart';
 import 'package:kazakh_book_shop/providers/notes_provider.dart';
 import 'package:kazakh_book_shop/providers/settings_provider.dart';
 
-/// LW11: баптаулар мен жазбалардың shared_preferences-те сақталуы.
-/// "Cold restart" = SharedPreferences-тен жаңа провайдер жасау (main() сияқты).
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -63,8 +61,8 @@ void main() {
       final notes = NotesProvider(await prefs());
       await notes.add('Ұлпан');
       await notes.add('Гаухартас');
-      await notes.toggle(notes.notes.last.id); // Ұлпан → орындалды
-      await notes.delete(notes.notes.first.id); // Гаухартас өшірілді
+      await notes.toggle(notes.notes.last.id);
+      await notes.delete(notes.notes.first.id);
 
       final reopened = NotesProvider(await prefs());
       expect(reopened.notes.length, 1);

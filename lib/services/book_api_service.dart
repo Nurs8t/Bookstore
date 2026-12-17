@@ -6,7 +6,6 @@ import 'package:http/http.dart' as http;
 import '../models/book.dart';
 import '../models/product.dart';
 
-/// Желі қатесін UI-ға түсінікті хабармен жеткізетін ерекше жағдай.
 class ApiException implements Exception {
   final String message;
   final int? statusCode;
@@ -17,11 +16,7 @@ class ApiException implements Exception {
   String toString() => 'ApiException($statusCode): $message';
 }
 
-/// Кітаптар REST API-ымен жұмыс істейтін сервис.
-/// UI http, JSON немесе статус-кодтар туралы ештеңе білмейді —
-/// тек `List<Book>` немесе `ApiException` алады.
 class BookApiService {
-  /// Онлайн кітапхана API-ы: GitHub-тағы JSON файл (GET сұранысына JSON қайтарады).
   static const String _baseUrl =
       'https://raw.githubusercontent.com/Nurs8t/Bookstore/main/api';
   static const Duration _timeout = Duration(seconds: 10);
@@ -38,15 +33,14 @@ class BookApiService {
 
       switch (response.statusCode) {
         case 200:
-          // utf8.decode — кириллица/арнайы таңбалар бұзылмауы үшін.
           final decoded = jsonDecode(utf8.decode(response.bodyBytes));
           if (decoded is! List) {
             throw const ApiException('Сервер күтпеген форматта жауап берді.');
           }
           return decoded
               .whereType<Map<String, dynamic>>()
-              .map(Product.fromJson) // JSON → Product (type-safe)
-              .map((p) => p.toBook()) // Product → Book
+              .map(Product.fromJson)
+              .map((p) => p.toBook())
               .toList();
         case 404:
           throw const ApiException('Кітаптар табылмады (404).', statusCode: 404);
@@ -67,7 +61,6 @@ class BookApiService {
         'Сервер 10 секунд ішінде жауап бермеді. Интернет байланысын тексеріңіз.',
       );
     } on http.ClientException {
-      // Интернет жоқ (ұшақ режимі), DNS қатесі, байланыс үзілді.
       throw const ApiException(
         'Интернетке қосылу мүмкін емес. Wi-Fi немесе мобильді деректі тексеріңіз.',
       );

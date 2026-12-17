@@ -6,15 +6,11 @@ import 'package:kazakh_book_shop/models/cart_item.dart';
 import 'package:kazakh_book_shop/models/order.dart';
 import 'package:kazakh_book_shop/services/database_helper.dart';
 
-/// DatabaseHelper CRUD тесттері.
-/// Іске қосу: flutter test test/database_helper_test.dart
 void main() {
-  // Тест телефонда емес, компьютерде жүреді — SQLite-ты FFI арқылы қосамыз.
   sqfliteFfiInit();
   databaseFactory = databaseFactoryFfi;
 
   final db = DatabaseHelper.instance
-    // Әр тест файлы өз дерекқорын жадта ашады: файлдар параллель жүргенде бұғатталмайды.
     ..databasePathOverride = inMemoryDatabasePath;
 
   const abai = Book(
@@ -43,7 +39,7 @@ void main() {
     tags: ['Классика'],
   );
 
-  setUp(() async => db.deleteDatabaseFile()); // әр тест таза дерекқордан басталады
+  setUp(() async => db.deleteDatabaseFile());
   tearDownAll(() async => db.close());
 
   test('4 кесте жасалады және бос болады', () async {
@@ -62,22 +58,18 @@ void main() {
   });
 
   test('Себет: Create → Read → Update → Delete', () async {
-    // CREATE
     await db.upsertCartItem(abai, 1);
     await db.upsertCartItem(ulpan, 2);
 
-    // READ
     var items = await db.getCartItems();
     expect(items.length, 2);
     expect(items.first.book.title, 'Абай жолы (1-том)');
     expect(items.first.book.tags, ['Классика', 'Абайтану']);
 
-    // UPDATE
     await db.updateCartQuantity('2', 5);
     items = await db.getCartItems();
     expect(items.firstWhere((i) => i.book.id == '2').quantity, 5);
 
-    // DELETE
     await db.deleteCartItem('5');
     expect((await db.getCartItems()).length, 1);
 
@@ -111,7 +103,7 @@ void main() {
 
   test('Кэш: тізім толық ауыстырылады және реті сақталады', () async {
     await db.replaceBooksCache([abai, ulpan]);
-    await db.replaceBooksCache([ulpan, abai]); // екінші жүктеу ескісін алмастырады
+    await db.replaceBooksCache([ulpan, abai]);
 
     final cached = await db.getCachedBooks();
     expect(cached.map((b) => b.id), ['5', '2']);

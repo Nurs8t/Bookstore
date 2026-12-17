@@ -14,9 +14,6 @@ import '../services/delivery_store.dart';
 import '../services/session_store.dart';
 import '../utils/app_theme.dart';
 
-/// Баптаулар мен оқу жазбалары (Offline-First Settings & Notes Vault).
-/// Барлығы shared_preferences-те сақталады және қолданбаны толық жауып
-/// ашқанда (cold restart) бірден қалпына келеді.
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
 
@@ -90,7 +87,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
           child: ListView(
             padding: const EdgeInsets.all(16),
             children: [
-              // ---------- Тақырып (header): сақталған ат ----------
               _HeaderCard(
                 name: settings.displayName,
                 notesCount: notes.length,
@@ -98,7 +94,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
               ),
               const SizedBox(height: 16),
 
-              // ---------- 1. Қараңғы тақырып ----------
               _Section(
                 children: [
                   SwitchListTile(
@@ -115,7 +110,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
               ),
               const SizedBox(height: 16),
 
-              // ---------- Қаріп өлшемі ----------
               const _SectionTitle('Қаріп өлшемі'),
               _Section(
                 children: [
@@ -153,12 +147,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
               ),
               const SizedBox(height: 16),
 
-              // ---------- Secure Vault: шифрланған сессия токені ----------
               const _SectionTitle('Қауіпсіз қойма'),
               const _SecureVaultCard(),
               const SizedBox(height: 16),
 
-              // ---------- 2. Көрсетілетін ат ----------
               const _SectionTitle('Көрсетілетін ат'),
               Row(
                 children: [
@@ -188,12 +180,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
               ),
               const SizedBox(height: 24),
 
-              // ---------- Деректер: кэш, тарих, сақталған мекенжай ----------
               const _SectionTitle('Деректер'),
               const _DataCard(),
               const SizedBox(height: 24),
 
-              // ---------- 3. Оқу жазбалары ----------
               const _SectionTitle('Оқу жазбалары'),
               Row(
                 children: [
@@ -257,8 +247,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 }
 
-/// Жергілікті деректерді басқару: офлайн кэш, тапсырыстар тарихы, сақталған мекенжай.
-/// Өшіру алдында растау сұралады — бұл әрекеттерді қайтару мүмкін емес.
 class _DataCard extends StatefulWidget {
   const _DataCard();
 
@@ -270,7 +258,7 @@ class _DataCardState extends State<_DataCard> {
   final _db = DatabaseHelper.instance;
   final _deliveryStore = DeliveryStore();
 
-  int? _cachedBooks; // null — әлі оқылмады немесе оқу мүмкін болмады
+  int? _cachedBooks;
   DeliveryInfo? _savedDelivery;
 
   @override
@@ -314,7 +302,6 @@ class _DataCardState extends State<_DataCard> {
     return ok == true;
   }
 
-  /// Ортақ үлгі: растау → әрекет → хабар → қайта оқу.
   Future<void> _run(String title, String message, Future<void> Function() action, String done) async {
     if (!await _confirm(title, message)) return;
     if (!mounted) return;
@@ -399,8 +386,6 @@ class _DataCardState extends State<_DataCard> {
   }
 }
 
-/// Secure Vault: Keychain (iOS) / KeyStore (Android) ішіндегі сессия токені.
-/// Кіру/шығу кезінде (AuthCubit күйі өзгергенде) қайта оқылады.
 class _SecureVaultCard extends StatefulWidget {
   const _SecureVaultCard();
 
@@ -415,7 +400,6 @@ class _SecureVaultCardState extends State<_SecureVaultCard> {
   @override
   Widget build(BuildContext context) {
     final auth = context.watch<AuthCubit>().state;
-    // Тек кіру/шығу болғанда қоймадан қайта оқимыз (әр қайта сызуда емес).
     if (auth != _lastAuth) {
       _lastAuth = auth;
       _session = SessionStore().read().catchError((_) => null);
@@ -466,8 +450,6 @@ class _SecureVaultCardState extends State<_SecureVaultCard> {
   }
 }
 
-/// «Face ID арқылы қорғау» қосқышы. Қосу да, өшіру де алдымен Face ID-мен
-/// расталады — телефонды алған басқа адам қорғауды өшіре алмауы үшін.
 class _BiometricLockTile extends StatefulWidget {
   const _BiometricLockTile();
 
