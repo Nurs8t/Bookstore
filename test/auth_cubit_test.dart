@@ -128,11 +128,32 @@ void main() {
 
     test('Құпиясөздің өзі сақталмайды — тек хэш', () async {
       await AccountStore().register(email: 'a@b.kz', password: 'secret123', fullName: 'A');
-      final raw = (await SharedPreferences.getInstance()).getString('accounts')!;
+      final raw = (await const FlutterSecureStorage().read(key: AccountStore.storageKey))!;
 
       expect(raw.contains('secret123'), isFalse);
       expect(raw.contains('"hash"'), isTrue);
       expect(raw.contains('"salt"'), isTrue);
+    });
+
+    test('Аккаунт Keychain/KeyStore-да: SharedPreferences-те ештеңе жоқ', () async {
+      await AccountStore().register(email: 'a@b.kz', password: 'secret123', fullName: 'A');
+      final prefs = await SharedPreferences.getInstance();
+      expect(prefs.getString(AccountStore.legacyPrefsKey), isNull);
+      expect(await const FlutterSecureStorage().read(key: AccountStore.storageKey), isNotNull);
+    });
+
+    test('Миграция: ескі нұсқадағы (SharedPreferences) аккаунтпен кіруге болады, ол Keychain-ге көшеді', () async {
+      const salt = 'oldSalt';
+      SharedPreferences.setMockInitialValues({
+        AccountStore.legacyPrefsKey:
+            '{"old@narxoz.kz":{"name":"Ескі","salt":"$salt","hash":"${AccountStore.hashPassword('pass123', salt)}"}}',
+      });
+      final store = AccountStore();
+      expect(await store.verify('old@narxoz.kz', 'pass123'), 'Ескі');
+
+      final prefs = await SharedPreferences.getInstance();
+      expect(prefs.getString(AccountStore.legacyPrefsKey), isNull); // ескісі тазаланды
+      expect(await store.exists('old@narxoz.kz'), isTrue); // енді Keychain-нен
     });
 
     test('Бірдей құпиясөз — тұз арқасында әртүрлі хэш', () {

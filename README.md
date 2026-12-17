@@ -147,7 +147,7 @@ BookRepository                     DatabaseHelper (SQLite)   SharedPreferences
 | Көрсетілетін ат | SharedPreferences | `user_display_name` |
 | Оқу жазбалары (JSON) | SharedPreferences | `notes_list` |
 | Тіркелген қолданушы (JSON) | SharedPreferences | `user_profile` |
-| Аккаунттар (тұзды хэш) | SharedPreferences | `accounts` |
+| Аккаунттар (тұзды хэш) | **Keychain / KeyStore** (шифрланған; iOS-та қолданба қайта орнатылса да сақталады) | `accounts_v2` |
 | Кіру сессиясының токені | **Keychain / KeyStore** (шифрланған) | `auth_session` |
 | Соңғы жеткізу мекенжайы мен телефон | **Keychain / KeyStore** (шифрланған) | `last_delivery` |
 | Қаріп өлшемі | SharedPreferences | `app_text_size` |
