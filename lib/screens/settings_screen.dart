@@ -9,7 +9,6 @@ import '../models/note_item.dart';
 import '../providers/notes_provider.dart';
 import '../providers/settings_provider.dart';
 import '../services/biometric_service.dart';
-import '../services/database_helper.dart';
 import '../services/delivery_store.dart';
 import '../services/session_store.dart';
 import '../utils/app_theme.dart';
@@ -255,10 +254,8 @@ class _DataCard extends StatefulWidget {
 }
 
 class _DataCardState extends State<_DataCard> {
-  final _db = DatabaseHelper.instance;
   final _deliveryStore = DeliveryStore();
 
-  int? _cachedBooks;
   DeliveryInfo? _savedDelivery;
 
   @override
@@ -268,13 +265,7 @@ class _DataCardState extends State<_DataCard> {
   }
 
   Future<void> _load() async {
-    int? cached;
     DeliveryInfo? delivery;
-    try {
-      cached = (await _db.tableCounts())[DatabaseHelper.tableCache];
-    } catch (e) {
-      debugPrint('Кэш көлемін оқу мүмкін болмады: $e');
-    }
     try {
       delivery = await _deliveryStore.read();
     } catch (e) {
@@ -282,7 +273,6 @@ class _DataCardState extends State<_DataCard> {
     }
     if (!mounted) return;
     setState(() {
-      _cachedBooks = cached;
       _savedDelivery = delivery;
     });
   }
@@ -323,28 +313,10 @@ class _DataCardState extends State<_DataCard> {
   @override
   Widget build(BuildContext context) {
     final orders = context.watch<OrdersCubit>().state.count;
-    final cached = _cachedBooks;
     final delivery = _savedDelivery;
 
     return _Section(
       children: [
-        ListTile(
-          leading: Icon(Icons.cloud_off_outlined, color: context.accent),
-          title: const Text('Офлайн кэш'),
-          subtitle: Text(cached == null ? '—' : (cached == 0 ? 'Бос' : '$cached кітап сақталған')),
-          trailing: TextButton(
-            onPressed: (cached ?? 0) == 0
-                ? null
-                : () => _run(
-                      'Кэшті тазалау',
-                      'Интернетсіз каталог ашылмайды, келесі жолы кітаптар серверден қайта жүктеледі.',
-                      _db.clearBooksCache,
-                      'Кэш тазаланды',
-                    ),
-            child: const Text('Тазалау'),
-          ),
-        ),
-        const Divider(height: 1),
         ListTile(
           leading: Icon(Icons.receipt_long_outlined, color: context.accent),
           title: const Text('Тапсырыстар тарихы'),

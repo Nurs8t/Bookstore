@@ -122,7 +122,7 @@
       "Мектеп",
       "Юмор"
     ],
-    "image": "",
+    "image": "https://raw.githubusercontent.com/Nurs8t/Bookstore/main/api/covers/book7.jpg",
     "description": "Тентек те аңғал оқушы Қожаның мектептегі және ауылдағы басынан кешкен оқиғалары туралы күлкілі әрі жылы повесть. Балалар әдебиетінің классикасы.",
     "rating": {
       "rate": 4.9,
@@ -140,7 +140,7 @@
       "Әйел тағдыры",
       "Алаш"
     ],
-    "image": "",
+    "image": "https://raw.githubusercontent.com/Nurs8t/Bookstore/main/api/covers/book8.jpg",
     "description": "Азамат соғысы жылдарындағы қазақ қызы Ақбілектің ауыр тағдыры, оның қиындықтан өтіп, білім алып, өз жолын табуы туралы роман.",
     "rating": {
       "rate": 4.8,
@@ -158,7 +158,7 @@
       "Алаш",
       "Әйел тағдыры"
     ],
-    "image": "",
+    "image": "https://raw.githubusercontent.com/Nurs8t/Bookstore/main/api/covers/book9.jpg",
     "description": "Қазақ әдебиетіндегі алғашқы романдардың бірі (1910). Сүймеген адамға күштеп ұзатылған Жамалдың қайғылы тағдыры арқылы ескі әдет-ғұрыптың зардабы көрсетіледі.",
     "rating": {
       "rate": 4.6,
@@ -176,7 +176,7 @@
       "Махаббат",
       "Ауыз әдебиеті"
     ],
-    "image": "",
+    "image": "https://raw.githubusercontent.com/Nurs8t/Bookstore/main/api/covers/book10.jpg",
     "description": "Төлеген мен Жібектің қайғылы махаббаты туралы қазақтың әйгілі лиро-эпостық жыры.",
     "rating": {
       "rate": 4.9,
@@ -193,7 +193,7 @@
       "Тарихи повесть",
       "1916 жыл"
     ],
-    "image": "",
+    "image": "https://raw.githubusercontent.com/Nurs8t/Bookstore/main/api/covers/book11.jpg",
     "description": "1916 жылғы ұлт-азаттық көтеріліс кезіндегі қазақ ауылдарының тағдыры туралы тарихи повесть.",
     "rating": {
       "rate": 4.7,
@@ -211,7 +211,7 @@
       "1916 жыл",
       "Революция"
     ],
-    "image": "",
+    "image": "https://raw.githubusercontent.com/Nurs8t/Bookstore/main/api/covers/book12.jpg",
     "description": "1916 жылғы көтеріліс пен революция жылдарындағы қазақ ауылының өмірі және Ботагөздің тағдыры туралы роман.",
     "rating": null
   }
