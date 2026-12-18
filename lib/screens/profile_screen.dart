@@ -110,7 +110,7 @@ class ProfileScreen extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 20),
-              if (user == null)
+              if (!isSignedIn)
                 FilledButton.icon(
                   onPressed: () => _openRegistration(context),
                   icon: const Icon(Icons.person_add_alt_1),
