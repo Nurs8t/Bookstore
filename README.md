@@ -154,8 +154,13 @@ BookRepository                     DatabaseHelper (SQLite)   SharedPreferences
 | Face ID қорғауы қосулы ма | SharedPreferences | `biometric_lock` |
 | Күнделік жазбалары (координаттармен) | SQLite | `diary_entries` |
 | Күнделік суреттері | Файл жүйесі | `Documents/diary_photos/*.jpg` |
+| Бұлттағы аккаунт | **Firebase Authentication** (email + құпиясөз) | — |
+| Пайдаланушы профилі | **Cloud Firestore** | `users/{uid}` |
+| Тапсырыстар (бұлттағы көшірме) | **Cloud Firestore** | `users/{uid}/orders` |
 
 Құпиясөздің өзі ешқайда сақталмайды — тек тұзды SHA-256 хэші. Сессия токені сияқты құпия деректер шифрланбаған SharedPreferences-те емес, Keychain / KeyStore-да (`flutter_secure_storage`).
+
+**Firebase:** кіру мен тіркелу алдымен Firebase Auth арқылы өтеді; профиль мен тапсырыстар Cloud Firestore-ға жазылады. `firestore.rules` әр пайдаланушыға тек өз `users/{uid}` деректерін ашады. Интернет жоқ болса немесе Firebase бапталмаса, қолданба жергілікті режимде (SQLite + Keychain) жұмыс істей береді.
 
 ## 🗂 Папка құрылымы
 ```
@@ -166,7 +171,7 @@ lib/
 ├── models/                    # Book, Product, CartItem, OrderRecord, NoteItem, UserProfile
 ├── providers/                 # User, Settings, Notes
 ├── repositories/              # BookRepository (API + офлайн кэш)
-├── services/                  # BookApiService (http + JSON), DatabaseHelper (SQLite)
+├── services/                  # BookApiService, OpenLibraryService (http), DatabaseHelper (SQLite), FirebaseAuthGateway, FirestoreCloudStore, DeepLinkService…
 ├── screens/                   # login, root, catalog, book_detail, favorites, cart, checkout, orders, profile, registration, settings, diary
 ├── widgets/                   # BookListTile, BookGridCard, BookCover, TagChip, EmptyState, ErrorState, ShareLinkSheet, CartBadgeButton…
 └── utils/                     # AppTheme (жарық/қараңғы), formatPrice
@@ -174,7 +179,7 @@ test/                          # модельдер, API, SQLite, BLoC (bloc_tes
 ```
 
 ## 🛠 Технологиялар
-Flutter · Dart 3 · `flutter_bloc` + `equatable` · `provider` · `http` · `sqflite` · `shared_preferences` · `flutter_secure_storage` · `crypto` · `image_picker` · `geolocator` · `permission_handler` · `path_provider` · `local_auth` · `flutter_map` · `latlong2` · `url_launcher` · `geocoding` · `app_links` · `flutter_launcher_icons` · `flutter_native_splash` · `flutter_test` + `bloc_test` + `sqflite_common_ffi`
+Flutter · Dart 3 · `flutter_bloc` + `equatable` · `provider` · `http` · `sqflite` · `shared_preferences` · `flutter_secure_storage` · `crypto` · `image_picker` · `geolocator` · `permission_handler` · `path_provider` · `local_auth` · `flutter_map` · `latlong2` · `url_launcher` · `geocoding` · `app_links` · `firebase_core` · `firebase_auth` · `cloud_firestore` · `flutter_launcher_icons` · `flutter_native_splash` · `flutter_test` + `bloc_test` + `sqflite_common_ffi`
 
 ## ▶️ Іске қосу
 ```bash
