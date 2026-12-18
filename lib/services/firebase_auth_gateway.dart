@@ -1,11 +1,24 @@
+import 'package:flutter/foundation.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
+import 'cloud_store.dart';
 import 'remote_auth.dart';
 
 class FirebaseAuthGateway implements RemoteAuth {
-  FirebaseAuthGateway({FirebaseAuth? auth}) : _auth = auth ?? FirebaseAuth.instance;
+  FirebaseAuthGateway({FirebaseAuth? auth, CloudStore? cloud})
+      : _auth = auth ?? FirebaseAuth.instance,
+        _cloud = cloud;
 
   final FirebaseAuth _auth;
+  final CloudStore? _cloud;
+
+  void _saveProfile(String email, String fullName, {required bool isNew}) {
+    final cloud = _cloud;
+    if (cloud == null) return;
+    cloud.saveUser(email: email, fullName: fullName, isNew: isNew).catchError((Object e) {
+      debugPrint('Профиль Firestore-ға жазылмады: $e');
+    });
+  }
 
   @override
   Future<String> signIn(String email, String password) async {
@@ -13,7 +26,9 @@ class FirebaseAuthGateway implements RemoteAuth {
       final result = await _auth.signInWithEmailAndPassword(email: email, password: password);
       final user = result.user;
       final name = user?.displayName?.trim() ?? '';
-      return name.isNotEmpty ? name : email.split('@').first;
+      final resolved = name.isNotEmpty ? name : email.split('@').first;
+      _saveProfile(email, resolved, isNew: false);
+      return resolved;
     } on FirebaseAuthException catch (e) {
       throw mapFirebaseError(e.code);
     }
@@ -28,6 +43,7 @@ class FirebaseAuthGateway implements RemoteAuth {
     try {
       final result = await _auth.createUserWithEmailAndPassword(email: email, password: password);
       await result.user?.updateDisplayName(fullName);
+      _saveProfile(email, fullName, isNew: true);
     } on FirebaseAuthException catch (e) {
       throw mapFirebaseError(e.code);
     }

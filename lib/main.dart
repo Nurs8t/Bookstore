@@ -19,6 +19,7 @@ import 'providers/user_provider.dart';
 import 'screens/lock_screen.dart';
 import 'screens/onboarding_screen.dart';
 import 'firebase_options.dart';
+import 'services/cloud_store.dart';
 import 'services/deep_link_service.dart';
 import 'services/firebase_auth_gateway.dart';
 import 'services/remote_auth.dart';
@@ -45,10 +46,12 @@ Future<void> main() async {
   }
 
   RemoteAuth? remoteAuth;
+  CloudStore? cloudStore;
   try {
     await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform)
         .timeout(const Duration(seconds: 8));
-    remoteAuth = FirebaseAuthGateway();
+    cloudStore = FirestoreCloudStore();
+    remoteAuth = FirebaseAuthGateway(cloud: cloudStore);
   } catch (e) {
     debugPrint('Firebase қосылмады, жергілікті режим: $e');
   }
@@ -59,6 +62,7 @@ Future<void> main() async {
     notes: NotesProvider(prefs),
     session: session,
     remoteAuth: remoteAuth,
+    cloudStore: cloudStore,
     lockOnStart: session != null && settings.biometricLock,
     showOnboarding: session == null && !(prefs?.getBool(OnboardingScreen.prefsKey) ?? false),
   ));
@@ -73,6 +77,7 @@ class BookShopApp extends StatelessWidget {
     this.notes,
     this.session,
     this.remoteAuth,
+    this.cloudStore,
     this.lockOnStart = false,
     this.showOnboarding = false,
   });
@@ -83,6 +88,8 @@ class BookShopApp extends StatelessWidget {
   final Session? session;
 
   final RemoteAuth? remoteAuth;
+
+  final CloudStore? cloudStore;
 
   final bool lockOnStart;
 
@@ -95,7 +102,7 @@ class BookShopApp extends StatelessWidget {
         BlocProvider(create: (_) => AuthCubit(restoredSession: session, remote: remoteAuth)),
         BlocProvider(create: (_) => CartBloc()..add(const LoadCartEvent())),
         BlocProvider(create: (_) => FavoritesCubit()..load()),
-        BlocProvider(create: (_) => OrdersCubit()..load()),
+        BlocProvider(create: (_) => OrdersCubit(cloud: cloudStore)..load()),
         BlocProvider(create: (_) => DiaryCubit()..load()),
       ],
       child: MultiProvider(

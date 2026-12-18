@@ -32,6 +32,7 @@ dependencies:
   app_links: ^6.3.3          # Deep Linking: narxoz://store/product/{id}
   firebase_core: ^4.0.0      # Firebase
   firebase_auth: ^6.0.0      # Firebase Authentication (email + құпиясөз)
+  cloud_firestore: ^6.0.0    # Cloud Firestore: пайдаланушылар мен тапсырыстар
 
 dev_dependencies:
   flutter_test:

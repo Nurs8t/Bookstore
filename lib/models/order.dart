@@ -65,6 +65,16 @@ class OrderRecord {
         'delivery_fee': deliveryFee,
       };
 
+  Map<String, Object?> toCloudMap() => {
+        'localId': id,
+        'createdAt': createdAt.toIso8601String(),
+        'total': total,
+        'itemCount': itemCount,
+        'deliveryFee': deliveryFee,
+        'lines': lines.map((l) => l.toMap()).toList(),
+        'delivery': delivery?.toMap(),
+      };
+
   factory OrderRecord.fromRow(Map<String, Object?> row) {
     final decoded = jsonDecode(row['items_json'] as String? ?? '[]');
     final deliveryRaw = row['delivery_json'] as String?;
