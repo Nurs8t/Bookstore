@@ -11,6 +11,15 @@ Narxoz University · Cross-Platform Mobile Development · **Capstone Project**
 **Қолданушы:** студенттер, мұғалімдер және қазақ әдебиетін оқығысы келетін кез келген оқырман.
 **Шешім:** Қазақ тіліндегі кітап каталогы — санат, таңдаулылар, себет, тапсырыстар; интернетсіз де жұмыс істейді.
 
+## 📱 Скриншоттар
+| Танысу (onboarding) | Кіру | Каталог |
+|:---:|:---:|:---:|
+| <img src="docs/screenshots/01_onboarding.jpg" width="230"> | <img src="docs/screenshots/02_login.jpg" width="230"> | <img src="docs/screenshots/03_catalog.jpg" width="230"> |
+| **Тапсырыс беру** | **Профиль** | **Оқырман күнделігі (GPS)** |
+| <img src="docs/screenshots/04_checkout.jpg" width="230"> | <img src="docs/screenshots/05_profile.jpg" width="230"> | <img src="docs/screenshots/06_diary.jpg" width="230"> |
+
+*iPhone-да түсірілген (release build).*
+
 ## ✨ Мүмкіндіктер
 
 **🔐 Кіру (AuthCubit)**
