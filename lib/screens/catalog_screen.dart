@@ -84,7 +84,13 @@ class _CatalogViewState extends State<_CatalogView> {
     ScaffoldMessenger.of(context)
       ..clearSnackBars()
       ..showSnackBar(SnackBar(
-        content: Text(message),
+        content: Row(
+          children: [
+            const Icon(Icons.wifi_off_rounded, color: Colors.white),
+            const SizedBox(width: 12),
+            Expanded(child: Text(message)),
+          ],
+        ),
         backgroundColor: Colors.red.shade700,
         action: SnackBarAction(
           label: 'Қайталау',
@@ -191,7 +197,7 @@ class _CatalogViewState extends State<_CatalogView> {
       ),
       child: Row(
         children: [
-          Icon(Icons.cloud_off_rounded, color: Colors.orange.shade800),
+          Icon(Icons.wifi_off_rounded, color: Colors.orange.shade800),
           const SizedBox(width: 10),
           Expanded(
             child: Column(

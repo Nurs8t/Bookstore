@@ -118,7 +118,7 @@ class _OpenLibrarySectionState extends State<OpenLibrarySection> {
           children: [
             Row(
               children: [
-                Icon(Icons.cloud_off_outlined, color: Colors.red.shade400),
+                Icon(Icons.wifi_off_rounded, color: Colors.red.shade400),
                 const SizedBox(width: 10),
                 Expanded(child: Text(error)),
               ],
