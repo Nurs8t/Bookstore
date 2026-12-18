@@ -108,9 +108,7 @@ class _LoginScreenState extends State<LoginScreen> {
                           textAlign: TextAlign.center,
                           style: TextStyle(color: Colors.grey.shade600),
                         ),
-                        const SizedBox(height: 10),
-                        const Center(child: _BackendBadge()),
-                        const SizedBox(height: 20),
+                        const SizedBox(height: 24),
                         TextFormField(
                           controller: _emailController,
                           enabled: !isLoading,
@@ -192,20 +190,6 @@ class _LoginScreenState extends State<LoginScreen> {
           ),
         ),
       ),
-    );
-  }
-}
-
-class _BackendBadge extends StatelessWidget {
-  const _BackendBadge();
-
-  @override
-  Widget build(BuildContext context) {
-    final cloud = context.select((AuthCubit c) => c.usesCloud);
-    return Chip(
-      avatar: Icon(cloud ? Icons.cloud_done_outlined : Icons.phone_iphone, size: 18),
-      label: Text(cloud ? 'Firebase · бұлттағы аккаунт' : 'Аккаунт осы құрылғыда'),
-      visualDensity: VisualDensity.compact,
     );
   }
 }
