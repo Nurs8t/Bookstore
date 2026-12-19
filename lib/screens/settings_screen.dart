@@ -397,7 +397,7 @@ class _SecureVaultCardState extends State<_SecureVaultCard> {
               return const ListTile(
                 leading: Icon(Icons.lock_open_outlined),
                 title: Text('Сессия жоқ'),
-                subtitle: Text('Қонақ режимі. Кірсеңіз, токен шифрланған қоймаға жазылады.'),
+                subtitle: Text('Қонақ режимі. Кірсеңіз, сессия шифрланған қоймаға жазылады.'),
               );
             }
             return Column(
@@ -405,11 +405,7 @@ class _SecureVaultCardState extends State<_SecureVaultCard> {
                 ListTile(
                   leading: Icon(Icons.lock, color: Colors.green.shade600),
                   title: Text(session.email),
-                  subtitle: Text(
-                    'Токен: ${session.maskedToken}\n'
-                    'Keychain / KeyStore-да шифрланып сақталған',
-                  ),
-                  isThreeLine: true,
+                  subtitle: const Text('Сессия Keychain / KeyStore-да шифрланып сақталған'),
                 ),
                 const Divider(height: 1),
                 const _BiometricLockTile(),
