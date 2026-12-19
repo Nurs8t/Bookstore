@@ -119,19 +119,26 @@ void main() {
       expect(many.initialCameraFit, isNotNull);
     });
 
-    test('«Маршрут» сілтемелері: Apple Maps, Google Maps, 2GIS', () {
+    test('«Маршрут» сілтемелері: Apple, Google, 2GIS, Яндекс', () {
       const lat = 43.238949, lng = 76.889709;
 
-      final apple = MapsLauncher.uriFor(MapsApp.apple, lat, lng, label: 'Кампус');
+      final apple = MapsLauncher.routeUri(MapsApp.apple, lat, lng);
       expect(apple.host, 'maps.apple.com');
-      expect(apple.queryParameters['ll'], '43.238949,76.889709');
-      expect(apple.queryParameters['q'], 'Кампус');
+      expect(apple.queryParameters['daddr'], '43.238949,76.889709');
+      expect(apple.queryParameters['dirflg'], 'd');
 
-      final google = MapsLauncher.uriFor(MapsApp.google, lat, lng);
-      expect(google.host, 'www.google.com');
-      expect(google.queryParameters['query'], '43.238949,76.889709');
+      final google = MapsLauncher.routeUri(MapsApp.google, lat, lng);
+      expect(google.path, '/maps/dir/');
+      expect(google.queryParameters['destination'], '43.238949,76.889709');
 
-      expect(MapsLauncher.uriFor(MapsApp.twoGis, lat, lng).toString(), 'https://2gis.kz/geo/76.889709,43.238949');
+      expect(MapsLauncher.routeUri(MapsApp.twoGis, lat, lng).toString(),
+          'dgis://2gis.ru/routeSearch/rsType/car/to/76.889709,43.238949');
+      expect(MapsLauncher.webFallback(MapsApp.twoGis, lat, lng).toString(),
+          'https://2gis.kz/geo/76.889709,43.238949');
+
+      final yandex = MapsLauncher.routeUri(MapsApp.yandex, lat, lng);
+      expect(yandex.queryParameters['rtext'], '~43.238949,76.889709');
+      expect(yandex.queryParameters['rtt'], 'auto');
     });
 
     test('Барлық карта қолданбасы тізімде бір-бір реттен', () {

@@ -7,6 +7,10 @@
 		<key>NSPhotoLibraryUsageDescription</key>
 		<string>Күнделікке галереядағы суретті таңдау үшін фотосуреттерге рұқсат қажет.</string>
 		<!-- Deep Linking: narxoz://store/product/{id} -->
+		<key>LSApplicationQueriesSchemes</key>
+		<array>
+			<string>dgis</string>
+		</array>
 		<key>CFBundleURLTypes</key>
 		<array>
 			<dict>
