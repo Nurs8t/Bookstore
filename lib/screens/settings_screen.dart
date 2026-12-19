@@ -146,7 +146,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               ),
               const SizedBox(height: 16),
 
-              const _SectionTitle('Қауіпсіз қойма'),
+              const _SectionTitle('Қауіпсіздік'),
               const _SecureVaultCard(),
               const SizedBox(height: 16),
 
@@ -400,17 +400,7 @@ class _SecureVaultCardState extends State<_SecureVaultCard> {
                 subtitle: Text('Қонақ режимі. Кірсеңіз, сессия шифрланған қоймаға жазылады.'),
               );
             }
-            return Column(
-              children: [
-                ListTile(
-                  leading: Icon(Icons.lock, color: Colors.green.shade600),
-                  title: Text(session.email),
-                  subtitle: const Text('Сессия Keychain / KeyStore-да шифрланып сақталған'),
-                ),
-                const Divider(height: 1),
-                const _BiometricLockTile(),
-              ],
-            );
+            return const _BiometricLockTile();
           },
         ),
       ],
